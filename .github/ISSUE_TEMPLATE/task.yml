@@ -1,0 +1,32 @@
+name: Task
+description: A piece of work for one person
+title: "[task] "
+labels: ["type: task"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What to build
+      description: What the person should make, in a few sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Finished when
+      description: The check that proves it works.
+      placeholder: "10 sample receipts give the correct amount and reference."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [api, web, ai, rules, inbox, demo, infra, docs]
+    validations:
+      required: true
+  - type: textarea
+    id: needs
+    attributes:
+      label: Needs from others
+      description: Contracts, stubs or other tasks this depends on.

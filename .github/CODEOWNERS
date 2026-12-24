@@ -1,0 +1,34 @@
+# Who reviews what. The last matching line wins.
+# Docs: https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Lead owns everything not listed below.
+*                               @Al-hussein31
+
+# API, database, uploads, login: Ibrahim
+/apps/server/                   @ibrahimyusuf2616-ai
+
+# AI reading, drafts, reply summaries: Abdulazeez
+/apps/server/src/ai/            @shoileazeez
+
+# Rules engine, deadlines, holidays: Jibril
+/apps/server/src/rules/         @AbuJulaybeeb
+
+# Inbox webhook, daily wake-up, connectors: Hussein
+/apps/server/src/inbox/         @Al-hussein31
+/apps/server/src/connectors.ts  @Al-hussein31
+
+# Web app screens: Salman
+/apps/web/                      @salmansanusisani
+
+# Demo page and CBN file view: Muhammad
+/apps/web/src/demo/             @Muhamadmust
+/apps/web/src/cbn-file/         @Muhamadmust
+/docs/                          @Muhamadmust
+
+# Contracts need the lead plus the owners they affect (tag them in the PR).
+/docs/contracts/                @Al-hussein31 @ibrahimyusuf2616-ai
+
+# Sprite, deploy, repo settings: Hussein
+/infra/                         @Al-hussein31
+/.github/                       @Al-hussein31
+/AGENTS.md                      @Al-hussein31

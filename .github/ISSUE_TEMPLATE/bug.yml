@@ -1,0 +1,31 @@
+name: Bug
+description: Something does not work as the spec says
+title: "[bug] "
+labels: ["type: bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Use made-up data only. Mask any account number to its last four digits.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      placeholder: |
+        1. Upload sample receipt 03
+        2. Confirm details
+        3. ...
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [local, Sprite (live), CI]
