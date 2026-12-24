@@ -49,13 +49,13 @@ A POS operator handles dozens of transfers a day and can have several stuck at o
 
 ```mermaid
 flowchart LR
-    A["Read the alert<br/>(agent)"] --> B["Confirm details<br/>(you)"]
-    B --> C["Send complaint<br/>(agent drafts, you send)"]
+    A["Read alert<br/>(agent)"] --> B["Confirm details<br/>(you)"]
+    B --> C["Send complaint<br/>(you send it)"]
     C --> D(("Sprite sleeps"))
-    D -- "reply or deadline" --> E{"Money back?"}
-    E -- "yes" --> F["Close the case<br/>(you confirm the credit)"]
-    E -- "no" --> G["Second review<br/>(new deadline, sleep)"]
-    G --> H["CBN file ready<br/>(if still unpaid)"]
+    D -- "reply or<br/>deadline" --> E{"Money back?"}
+    E -- "yes" --> F["Close case<br/>(you confirm)"]
+    E -- "no" --> G["Second review<br/>(new deadline)"]
+    G --> H["CBN file<br/>(still unpaid)"]
 ```
 
 The agent spends most of its life asleep. A bank reply landing in the case inbox, or the daily deadline check, wakes the Sprite, moves the case forward and lets it sleep again.
@@ -82,27 +82,27 @@ One Sprite runs a small web app, a SQLite database file and the agent. Every out
 
 ```mermaid
 flowchart TB
-    subgraph Sprite["Fly.io Sprite (sleeps when idle)"]
+    subgraph Sprite["Fly.io Sprite"]
         WEB[Web app<br/>React + Tailwind]
         API[API server<br/>Node + Express]
-        RULES[Rules engine<br/>plain code + rules file]
+        RULES[Rules engine<br/>rules file]
         DB[(SQLite)]
         WEB --> API
         API --> RULES
         API --> DB
     end
-    subgraph Gateway["Sprites connector gateway (keys stay here)"]
-        LLM[Anthropic<br/>read alerts, draft letters]
-        MAIL[AgentMail<br/>case inbox]
-        BOX[Box<br/>evidence folders]
+    subgraph Gateway["Connector gateway (holds keys)"]
+        LLM[Anthropic<br/>AI model]
+        MAIL[AgentMail<br/>inbox]
+        BOX[Box<br/>evidence]
     end
     API --> LLM
     API --> MAIL
     API --> BOX
-    MAIL -. "reply webhook wakes the Sprite" .-> API
-    CRON["Sprites Automation<br/>daily deadline check"] -. "wakes" .-> API
+    MAIL -. "wakes Sprite" .-> API
+    CRON["Daily check<br/>(Automation)"] -. "wakes" .-> API
     USER(["POS operator"]) --> WEB
-    USER -- "sends complaint from own email, CCs the case inbox" --> BANK(["Bank"])
+    USER -- "emails complaint" --> BANK(["Bank"])
     BANK -- "reply" --> MAIL
 ```
 

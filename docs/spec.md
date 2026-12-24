@@ -45,13 +45,13 @@ Version one handles one kind of case: a bank-app transfer that was debited but n
 
 ```mermaid
 flowchart LR
-    A["Read the alert<br/>(agent)"] --> B["Confirm details<br/>(user)"]
-    B --> C["Send complaint<br/>(agent drafts, user sends)"]
-    C --> D(("Sleep and wait<br/>(Sprite asleep)"))
-    D -- "reply or deadline" --> E{"Money back?"}
-    E -- "yes" --> F["Close the case<br/>(user confirms credit)"]
-    E -- "no" --> G["Second review<br/>(new deadline, sleep)"]
-    G --> H["CBN file ready<br/>(if still unpaid)"]
+    A["Read alert<br/>(agent)"] --> B["Confirm details<br/>(user)"]
+    B --> C["Send complaint<br/>(user sends it)"]
+    C --> D(("Sprite<br/>sleeps"))
+    D -- "reply or<br/>deadline" --> E{"Money back?"}
+    E -- "yes" --> F["Close case<br/>(user confirms)"]
+    E -- "no" --> G["Second review<br/>(new deadline)"]
+    G --> H["CBN file<br/>(still unpaid)"]
 ```
 
 Only the user can confirm that the money arrived. The agent never closes a case because a bank email says "resolved".
