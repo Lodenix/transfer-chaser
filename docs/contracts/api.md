@@ -32,7 +32,7 @@ No route creates a user. Test users come from the seed script (`npm run seed`); 
 | Method and path | Body | Returns |
 |---|---|---|
 | `GET /api/cases` | | `200 { items: CaseSummary[] }`, open cases first, then by `next_deadline_at` |
-| `POST /api/cases` | multipart: `alert` (image or PDF, at most 10 MB) | `201 { case, extraction }`, status `needs_review`. `422 upload_rejected` if the image shows a PIN, BVN, full card number or one-time code |
+| `POST /api/cases` | multipart: `alert`, one file of type JPG, PNG, WebP, HEIC or PDF, at most 10 MB. The server stores the original untouched as evidence and passes it to `extractAlert()` | `201 { case, extraction }`, status `needs_review`. `422 upload_rejected` if the image shows a PIN, BVN, full card number or one-time code |
 | `GET /api/cases/:id` | | `200 { case, events, drafts }` |
 | `PATCH /api/cases/:id` | Any case field the user may correct | `200 { case }`. Only while `needs_review` |
 | `POST /api/cases/:id/confirm` | | `200 { case, draft }`. Moves to `ready_to_send` and creates the complaint draft |
