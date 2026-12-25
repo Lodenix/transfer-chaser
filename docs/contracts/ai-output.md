@@ -4,7 +4,7 @@ Functions in `apps/server/src/ai/`. Owner: Abdulazeez. Called by the server (Ibr
 
 **The AI returns data, never actions.** Every function returns a plain object that code validates with `zod`. No function sends email, changes a case or sets a deadline.
 
-All model calls go through the Anthropic connector on the Sprite. In local development they use `ANTHROPIC_API_KEY` from `.env`. Each function takes an injectable client so tests run without the network.
+All model calls go through the OpenRouter connector on the Sprite, using its OpenAI-compatible chat completions API. The model is set in one place (`AI_MODEL`), so we can switch models without code changes. In local development calls use `OPENROUTER_API_KEY` from `.env`. Each function takes an injectable client so tests run without the network.
 
 ## extractAlert(file) → AlertExtraction
 
