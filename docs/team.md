@@ -79,7 +79,7 @@ Starting branches exist for each person. When a task is merged, start the next o
 
 ## Key dates
 
-- **Dec 24 to 25:** POS operator interviews, consent, sample receipts. Everyone helps find operators.
+- **Dec 24 to 25:** planning. Demo cases are simulated (decided Dec 25). If you meet a POS operator who will share a real case with written consent, tell Hussein.
 - **Dec 26, 10:00:** kickoff call. Agree contracts, then code.
 - **Dec 31, 20:00:** feature freeze. Only fixes after this.
 - **Jan 1, evening:** record, post, submit. Hard deadline is midnight PST, which is **09:00 on Jan 2 in Lagos**.

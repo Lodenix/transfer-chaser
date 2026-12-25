@@ -19,7 +19,7 @@ Money leaves one account and never reaches the other. The person chasing it must
 
 **Go rule:** build this if three of five operators have a stuck case, one agrees to a real case, and written complaints work. If banks only answer by phone or in-app chat, the agent prepares each message and the user sends it.
 
-**Proposed fallback, not yet decided:** if the go rule is not met, we still build, and every demo case is made up and labelled "simulated". Hussein decides before Dec 26.
+**Decision (Dec 25, Hussein):** we build without waiting for interviews. Interviews fell on Christmas and operators are hard to reach, so every demo case is made up and labelled "simulated". If an operator agrees to a real case during the week, the demo follows that case instead.
 
 ## Scope
 
@@ -128,25 +128,25 @@ A day is finished when its check passes. If time runs short, drop Box before dro
 
 | Day | Build | Finished when |
 |---|---|---|
-| Dec 24 to 25 | Interviews, consent, sample receipts | Go rule is met |
+| Dec 24 to 25 | Plan, contracts, made-up sample receipts (interviews optional) | Repo and contracts ready for kickoff |
 | Dec 26 | Sprite, AI connector, database, wake-up test | An email wakes the sleeping Sprite, or a scheduled check does |
 | Dec 27 | Upload, reading, correction screen | 10 sample receipts give correct amounts and references after user review |
 | Dec 28 | Rules engine; send the first real complaint | Tests pass for weekends, holidays and each deadline |
 | Dec 29 | Drafts, approvals, reply handling | A sample case runs from alert to CBN file |
-| Dec 30 | Two or three real cases; Box folders | A user completes a case without help |
+| Dec 30 | Two or three full cases (simulated, or real if an operator agrees); Box folders | A user completes a case without help |
 | Dec 31 | Fix failures; write README | A stranger can follow the README |
 | Jan 1 | Record, post, submit | Submission is confirmed |
 
 ## Demo and submission
 
-The demo follows one real person's money, with their permission.
+The demo follows one case from alert to CBN file. It is simulated unless a real operator gives written permission to use theirs.
 
-1. The POS operator says how much is stuck and for how long.
+1. A POS operator (simulated) says how much is stuck and for how long.
 2. They upload the alert, and the agent fills in the case.
 3. They approve and send the complaint. The Sprite goes to sleep.
 4. A bank reply or a deadline wakes it, and the next step appears.
 5. The CBN file opens with every date and document in order.
-6. The closing screen shows real results: cases opened, tracking numbers received, money returned.
+6. The closing screen shows the results: cases opened, tracking numbers received, money returned, each marked simulated or real.
 
 Label any sped-up clock "simulated". Report zero refunds if that is the result.
 
