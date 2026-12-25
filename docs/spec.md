@@ -86,7 +86,7 @@ One Sprite runs a small web app, a database file and the agent. Every outside ca
 | Web app | React, Vite, Tailwind (the spec allowed any framework; see [decisions/0001](decisions/0001-stack.md)) | Case list, upload, approvals |
 | Database | SQLite on the Sprite's disk | Cases, events, deadlines |
 | Rules engine | Plain code plus a rules file | Deadlines and allowed next steps |
-| AI model | Anthropic connector (the spec allowed OpenAI, Anthropic or Gemini; see [decisions/0001](decisions/0001-stack.md)) | Read alerts, draft letters, summarise replies |
+| AI model | Google Gemini connector, free tier (the spec allowed OpenAI, Anthropic or Gemini; see [decisions/0002](decisions/0002-gemini.md)) | Read alerts, draft letters, summarise replies |
 | Case inbox | AgentMail connector | Receive copied and forwarded bank emails |
 | Evidence | Box connector | One folder per case; also enters the Box prize |
 | Wake-ups | AgentMail webhook and a Sprites Automation | Wake on a reply or once a day |

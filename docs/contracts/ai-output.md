@@ -4,7 +4,9 @@ Functions in `apps/server/src/ai/`. Owner: Abdulazeez. Called by the server (Ibr
 
 **The AI returns data, never actions.** Every function returns a plain object that code validates with `zod`. No function sends email, changes a case or sets a deadline.
 
-All model calls go through the Anthropic connector on the Sprite. In local development they use `ANTHROPIC_API_KEY` from `.env`. Each function takes an injectable client so tests run without the network.
+All model calls go through the Google Gemini connector on the Sprite (free tier). Use Gemini's structured output (a response schema) so replies come back as JSON. The model is set in one place (`AI_MODEL`), so we can switch models without code changes. In local development calls use `GEMINI_API_KEY` from `.env`. Each function takes an injectable client so tests run without the network.
+
+**Connector limits (checked Dec 25 on the Fly dashboard):** the Gemini connector forwards generation, streaming, token counting and model listing only. The Files API is not forwarded and request bodies are capped at 32 MB. So send each receipt image inline (base64), resized to at most 1600 px on the long side, and never upload files to Gemini.
 
 ## extractAlert(file) → AlertExtraction
 

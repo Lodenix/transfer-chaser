@@ -16,7 +16,7 @@ Six people with different backgrounds (Rust, Go, PHP and Laravel, React, MERN, P
 - **Web app:** React, Vite and Tailwind, matching the frontend members' skills. Built to static files and served by the Express server, so one process runs on the Sprite.
 - **Validation:** `zod` at every boundary.
 - **Tests:** Vitest for both apps.
-- **AI model:** Anthropic (Claude) through the Sprites connector. Strong at reading images and following strict output shapes, and the connector keeps the key off the Sprite.
+- **AI model:** ~~Anthropic (Claude) through the Sprites connector.~~ Superseded by [0002](0002-gemini.md): Google Gemini, free tier.
 - **Inbox and evidence:** AgentMail and Box connectors, as the spec says. Box also enters the Box partner prize.
 
 ## Consequences
@@ -24,4 +24,4 @@ Six people with different backgrounds (Rust, Go, PHP and Laravel, React, MERN, P
 - One `npm install`, one CI job, one deploy.
 - Members coming from PHP, Go or Rust learn some TypeScript, but stay in one folder with clear contracts.
 - SQLite limits us to one Sprite. That is fine for a hackathon and for a single operator's cases.
-- If the Anthropic connector misbehaves, the AI functions take an injectable client, so switching to the OpenAI connector touches only `apps/server/src/ai/` and `connectors.ts`.
+- The AI functions take an injectable client, so switching model provider touches only `apps/server/src/ai/` and `connectors.ts`.

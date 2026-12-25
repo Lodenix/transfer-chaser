@@ -92,7 +92,7 @@ flowchart TB
         API --> DB
     end
     subgraph Gateway["Connector gateway (holds keys)"]
-        LLM[Anthropic<br/>AI model]
+        LLM[Gemini<br/>AI model]
         MAIL[AgentMail<br/>inbox]
         BOX[Box<br/>evidence]
     end
@@ -112,7 +112,7 @@ flowchart TB
 | API server | Node 22, Express, TypeScript | Cases, events, drafts, login, webhooks |
 | Database | SQLite on the Sprite's disk | Cases, events, deadlines |
 | Rules engine | Plain TypeScript plus a JSON rules file | Deadlines and allowed next steps |
-| AI model | Anthropic connector | Read alerts, draft letters, summarise replies |
+| AI model | Google Gemini connector, free tier (model chosen in config) | Read alerts, draft letters, summarise replies |
 | Case inbox | AgentMail connector | Receive copied and forwarded bank emails |
 | Evidence | Box connector | One folder per case |
 | Wake-ups | AgentMail webhook, Sprites Automation | Wake on a reply, or once a day |
@@ -212,12 +212,13 @@ A day is finished when its check passes. If time runs short, we drop Box before 
 
 ## Hackathon
 
-Built for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), December 26, 2026 to January 1, 2027. Chaser runs on a Fly.io Sprite and uses the Anthropic, AgentMail and Box connectors. All application code is written during the event. Libraries and AI coding tools we use are listed under Acknowledgements as they are added.
+Built for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), December 26, 2026 to January 1, 2027. Chaser runs on a Fly.io Sprite and uses the Gemini, AgentMail and Box connectors. All application code is written during the event. Libraries and AI coding tools we use are listed under Acknowledgements as they are added.
 
 ## Acknowledgements
 
 - [CBN Consumer Protection Regulations, 2019](https://www.cbn.gov.ng/) for the deadlines Chaser enforces.
 - [Fly.io Sprites](https://fly.io/sprites) and its connector gateway.
+- [Google Gemini API](https://ai.google.dev) for reading alerts and drafting letters.
 - Original build spec: FutureMap Facilitators, December 24, 2026.
 
 ## License
