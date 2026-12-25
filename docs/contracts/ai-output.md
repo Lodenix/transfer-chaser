@@ -13,6 +13,18 @@ All model calls go through the Google Gemini connector on the Sprite (free tier)
 Reads a debit alert, receipt or screenshot.
 
 ```ts
+type AlertFile = {
+  bytes: Buffer;      // the original upload, never modified
+  mime_type: "image/jpeg" | "image/png" | "image/webp" | "image/heic" | "application/pdf";
+};
+```
+
+**Preparing the file is this function's job,** not the upload route's, because the limits come from the model:
+
+- Images are converted to JPEG and resized to at most 1600 px on the long side before sending. The original stays untouched for evidence.
+- PDFs are sent as they are, inline. One receipt per case: a PDF with more than 3 pages, or a statement listing many transfers, is rejected as `not_a_transfer` with a message asking for the single alert.
+
+```ts
 type Field<T> = {
   value: T | null;
   confidence: number;   // 0 to 1
