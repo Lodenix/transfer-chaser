@@ -201,12 +201,12 @@ The full workflow is in [CONTRIBUTING.md](CONTRIBUTING.md). If you code with an 
 
 A day is finished when its check passes. If time runs short, we drop Box before we drop real cases.
 
-- [ ] **Dec 24 to 25:** interviews with POS operators, consent forms, sample receipts
+- [x] **Dec 24 to 25:** plan, contracts, team rules. Demo cases are simulated; a real case is a bonus if an operator agrees.
 - [ ] **Dec 26:** Sprite, AI connector, database, wake-up test. *Done when an email or a scheduled check wakes the sleeping Sprite.*
 - [ ] **Dec 27:** upload, reading, correction screen. *Done when 10 sample receipts give correct amounts and references after review.*
 - [ ] **Dec 28:** rules engine; send the first real complaint. *Done when tests pass for weekends, holidays and each deadline.*
 - [ ] **Dec 29:** drafts, approvals, reply handling. *Done when a sample case runs from alert to CBN file.*
-- [ ] **Dec 30:** two or three real cases; Box folders. *Done when a user completes a case without help.*
+- [ ] **Dec 30:** two or three full cases (simulated, or real with consent); Box folders. *Done when a user completes a case without help.*
 - [ ] **Dec 31:** fix failures; finish this README. *Done when a stranger can follow it.*
 - [ ] **Jan 1:** record, post, submit. *Deadline: midnight PST, which is 9:00 on Jan 2 in Lagos.*
 
