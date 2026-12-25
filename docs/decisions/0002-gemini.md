@@ -21,5 +21,6 @@
 - No AI bill during the hackathon.
 - **Rate limits.** The free tier caps requests per minute and per day. Run `npm run eval:ai` on purpose, not in a loop, and cache results in tests.
 - **Data use.** On the free tier Google may use prompts to improve its products. That is fine for our made-up cases. A real operator's case is masked first, or run on a paid key.
-- **To check on Dec 26 (Hussein):** that the Gemini connector forwards image input and structured output.
+- **Connector limits (checked Dec 25):** the Gemini connector forwards generation, streaming, token counting and model listing. The Files API is not forwarded and requests are capped at 32 MB, so receipt images go inline and are resized first.
+- **To check on Dec 26 (Hussein):** a real inline-image request with a response schema through the connector.
 - If Gemini fails us, the injectable client means only `apps/server/src/ai/` and `connectors.ts` change. OpenRouter is the fallback, since it also offers free models.
