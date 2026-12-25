@@ -39,10 +39,12 @@ stateDiagram-v2
     awaiting_ack --> cbn_ready: 3 days, no acknowledgement
     first_review --> second_review: first decision missed or refused
     second_review --> cbn_ready: second decision missed or refused
-    awaiting_ack --> closed: user confirms credit
-    first_review --> closed: user confirms credit
-    second_review --> closed: user confirms credit
-    cbn_ready --> closed: user confirms credit or withdraws
+    needs_review --> closed: user closes
+    ready_to_send --> closed: user closes
+    awaiting_ack --> closed: user closes
+    first_review --> closed: user closes
+    second_review --> closed: user closes
+    cbn_ready --> closed: user closes
     closed --> [*]
 ```
 
@@ -56,7 +58,9 @@ stateDiagram-v2
 | `cbn_ready` | The CBN file is prepared for the user to send | User |
 | `closed` | The user confirmed the credit, or withdrew the case | Nobody |
 
-Only the rules engine decides whether a transition is allowed. A bank reply never moves a case to `closed`.
+**Closing.** From any open status, the user can close the case in one of two ways: confirm the money arrived (`closed_reason: "credited"`), or withdraw it (`closed_reason: "withdrawn"`). This includes `needs_review` and `ready_to_send`, because the money sometimes arrives before the complaint is sent. A closed case never reopens; a new problem is a new case.
+
+Only the rules engine decides whether a transition is allowed. A bank reply or the daily check never moves a case to `closed`.
 
 ## CaseEvent
 
@@ -100,6 +104,8 @@ A letter the agent wrote and the user may approve.
 | `name` | string | |
 | `password_hash` | string | Never sent to the web app |
 | `consent_at` | ISO time | When they agreed to the test terms |
+
+Users are created only by the seed script, `npm run seed`. There is no sign-up route, because every case is private. The script creates made-up test users, reads their passwords from `.env` (`SEED_PASSWORD`), stores only the hash and sets `consent_at`. A real operator is added the same way, after they agree in writing.
 
 ## Bank
 
