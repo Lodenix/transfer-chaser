@@ -7,7 +7,7 @@ Six people build Chaser in parallel. This page says who owns what, which branch 
 ### Hussein Yahaya, lead ([@Al-hussein31](https://github.com/Al-hussein31))
 
 - **Owns:** `infra/`, `apps/server/src/inbox/`, root config, `.github/`
-- **Builds:** the Sprite, the OpenRouter, AgentMail and Box connectors, the AgentMail webhook, the daily Sprites Automation, deploys, the submission.
+- **Builds:** the Sprite, the Gemini, AgentMail and Box connectors, the AgentMail webhook, the daily Sprites Automation, deploys, the submission.
 - **First branch:** `hussein/sprite-setup`
 - **Finished when:** an email to the case inbox, or the scheduled check, wakes the sleeping Sprite and records an event.
 - **Also:** reviews contract changes, merges `dev` into `main`, holds the Fly.io account (the Free plan allows one user, so only Hussein deploys).

@@ -16,7 +16,7 @@ Six people with different backgrounds (Rust, Go, PHP and Laravel, React, MERN, P
 - **Web app:** React, Vite and Tailwind, matching the frontend members' skills. Built to static files and served by the Express server, so one process runs on the Sprite.
 - **Validation:** `zod` at every boundary.
 - **Tests:** Vitest for both apps.
-- **AI model:** ~~Anthropic (Claude) through the Sprites connector.~~ Superseded by [0002](0002-openrouter.md): OpenRouter.
+- **AI model:** ~~Anthropic (Claude) through the Sprites connector.~~ Superseded by [0002](0002-gemini.md): Google Gemini, free tier.
 - **Inbox and evidence:** AgentMail and Box connectors, as the spec says. Box also enters the Box partner prize.
 
 ## Consequences
