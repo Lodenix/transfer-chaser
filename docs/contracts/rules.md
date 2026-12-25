@@ -62,4 +62,5 @@ function addWorkingDays(from: Date, days: number): Date;
 - A deadline that falls across a weekend, and across Jan 1.
 - Same-bank (F007) cases use the one-working-day clock.
 - No acknowledgement after 3 days leads to `prepare_cbn_file`.
-- `canTransition` refuses `closed` from any source except the user's own action.
+- `canTransition` allows `closed` from every open status, including `needs_review` and `ready_to_send`, when the user confirms the credit or withdraws.
+- `canTransition` refuses `closed` from a bank reply or the daily check, and refuses any move out of `closed`.

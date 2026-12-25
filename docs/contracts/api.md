@@ -23,6 +23,10 @@ Error codes: `unauthenticated`, `forbidden`, `not_found`, `invalid_field`, `uplo
 | `DELETE /api/session` | | `204` |
 | `GET /api/session` | | `200 { user }` or `401` |
 
+### Users
+
+No route creates a user. Test users come from the seed script (`npm run seed`); see [data-model.md](data-model.md#user).
+
 ### Cases
 
 | Method and path | Body | Returns |
@@ -35,8 +39,8 @@ Error codes: `unauthenticated`, `forbidden`, `not_found`, `invalid_field`, `uplo
 | `POST /api/cases/:id/mark-sent` | `{ sent_at }` | `200 { case }`. Moves to `awaiting_ack` and sets the first deadline |
 | `POST /api/cases/:id/tracking-number` | `{ tracking_number }` | `200 { case }`. Moves to `first_review` |
 | `POST /api/cases/:id/second-review` | | `200 { case, draft }`. Moves to `second_review` |
-| `POST /api/cases/:id/confirm-credit` | `{ credited_at }` | `200 { case }`. Moves to `closed`, reason `credited` |
-| `POST /api/cases/:id/withdraw` | | `200 { case }`. Moves to `closed`, reason `withdrawn` |
+| `POST /api/cases/:id/confirm-credit` | `{ credited_at }` | `200 { case }`. From any open status, moves to `closed`, reason `credited`. `409 transition_not_allowed` if already closed |
+| `POST /api/cases/:id/withdraw` | | `200 { case }`. From any open status, moves to `closed`, reason `withdrawn`. `409 transition_not_allowed` if already closed |
 | `GET /api/cases/:id/cbn-file` | | `200 { cbn_file }`: every date, letter and evidence link in order |
 
 ### Drafts
