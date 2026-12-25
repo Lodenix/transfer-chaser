@@ -21,7 +21,7 @@ Six people build Chaser in parallel. This page says who owns what, which branch 
 
 ### Jibril Qasim, rules engine ([@AbuJulaybeeb](https://github.com/AbuJulaybeeb))
 
-- **Owns:** `apps/server/src/rules/`, and the root tooling config he sets up on Dec 26
+- **Owns:** `apps/server/src/rules/`. He also builds the root tooling on Dec 26; Hussein reviews it, since root config stays Hussein's in CODEOWNERS.
 - **Builds first (Dec 26, before 12:00):** the project setup everyone builds on: npm workspaces, strict TypeScript, ESLint, Prettier, Vitest, root scripts, a bare Express server with a health route and an empty web app shell. Branch `jibril/workspace-setup`, issue #3.
 - **Then builds:** the CBN rules file with section numbers, the working-day and holiday calendar, and `nextDeadline()`, which says when the next deadline falls and what happens when it passes.
 - **First branch:** `jibril/rules-engine`
