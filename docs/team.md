@@ -21,15 +21,16 @@ Six people build Chaser in parallel. This page says who owns what, which branch 
 
 ### Jibril Qasim, rules engine ([@AbuJulaybeeb](https://github.com/AbuJulaybeeb))
 
-- **Owns:** `apps/server/src/rules/`
-- **Builds:** the CBN rules file with section numbers, the working-day and holiday calendar, and `nextDeadline()`, which says when the next deadline falls and what happens when it passes.
+- **Owns:** `apps/server/src/rules/`, and the root tooling config he sets up on Dec 26
+- **Builds first (Dec 26, before 12:00):** the project setup everyone builds on: npm workspaces, strict TypeScript, ESLint, Prettier, Vitest, root scripts, a bare Express server with a health route and an empty web app shell. Branch `jibril/workspace-setup`, issue #3.
+- **Then builds:** the CBN rules file with section numbers, the working-day and holiday calendar, and `nextDeadline()`, which says when the next deadline falls and what happens when it passes.
 - **First branch:** `jibril/rules-engine`
 - **Finished when:** tests pass for weekends, public holidays and every deadline in the table, including the Dec 28 to Dec 31 example in the spec.
 
 ### Ibrahim Yusuf, API and data ([@ibrahimyusuf2616-ai](https://github.com/ibrahimyusuf2616-ai))
 
 - **Owns:** `apps/server/` except `ai/`, `rules/` and `inbox/`
-- **Builds:** the Express server, SQLite schema and migrations, login, file upload, the case, event and draft routes, Box evidence folders, the shared contract types.
+- **Builds:** the SQLite schema and migrations, login, file upload, the case, event and draft routes, Box evidence folders, the shared contract types.
 - **First branch:** `ibrahim/case-api`
 - **Finished when:** every route in [contracts/api.md](contracts/api.md) works against sample data, with tests.
 
@@ -52,6 +53,7 @@ Six people build Chaser in parallel. This page says who owns what, which branch 
 | Waiting | On | For | Needed by |
 |---|---|---|---|
 | Ibrahim, Abdulazeez, Jibril, Salman | Everyone at kickoff | Contracts agreed and frozen | Dec 26, 12:00 |
+| Everyone | Jibril | Workspace setup: tooling, scripts, bare server (#3) | Dec 26, 12:00 |
 | Salman | Ibrahim | Routes returning sample data | Dec 27 |
 | Ibrahim | Abdulazeez | `extractAlert()` returning the contract shape | Dec 27 |
 | Ibrahim | Jibril | `nextDeadline()` | Dec 28 |
