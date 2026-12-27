@@ -1,0 +1,11 @@
+dist/
+build/
+coverage/
+data/
+uploads/
+package-lock.json
+
+# Written by hand before the tooling; formatting them would only add noise.
+*.md
+.github/
+assets/
