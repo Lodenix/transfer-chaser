@@ -2,6 +2,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from './app.js';
+import { sampleCases } from './cases/sample-cases.js';
 
 describe('server', () => {
   let server: Server;
@@ -16,6 +17,13 @@ describe('server', () => {
 
   afterAll(async () => {
     await new Promise((resolve) => server.close(resolve));
+  });
+
+  it('lists the sample cases', async () => {
+    const response = await fetch(`${baseUrl}/api/cases`);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ items: sampleCases });
   });
 
   it('answers GET /api/health with 200', async () => {
