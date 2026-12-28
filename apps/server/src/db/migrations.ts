@@ -75,4 +75,11 @@ export const migrations: string[] = [
 
   CREATE INDEX drafts_by_case ON drafts (case_id, created_at);
   `,
+  `
+  CREATE TABLE sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    expires_at TEXT NOT NULL
+  ) STRICT;
+  `,
 ];
