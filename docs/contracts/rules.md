@@ -26,6 +26,8 @@ The rules engine is plain TypeScript with no AI and no network. Given a case and
 ```
 
 - `unit` is `hours`, `days` or `working_days`.
+- `warn_before` is optional, with the same shape as `limit`. A rule with it warns the user that long before the window closes. The 30-day rule (6.3.13) warns 7 days before, and the 90-day rule (6.4.1(c)) warns 14 days before.
+- The 30-day and 90-day rules start from `bank_decision_recorded`, the date the user confirms. If several are recorded, the latest one in the current review counts.
 - `on_expiry` is one of `remind_tracking_number`, `draft_follow_up`, `request_second_review`, `prepare_cbn_file`, `warn_window_closing`.
 - Every row of the table in [docs/spec.md](../spec.md#rules-and-deadlines) becomes one rule.
 
@@ -41,6 +43,7 @@ type Deadline = {
   due_at: string;      // ISO time in UTC
   on_expiry: ExpiryAction;
   source: string;      // shown to the user
+  warn_at: string | null; // ISO time in UTC; null when the rule has no warn_before
 };
 
 // The next deadline for a case, or null when none applies (needs_review, closed).
@@ -62,5 +65,6 @@ function addWorkingDays(from: Date, days: number): Date;
 - A deadline that falls across a weekend, and across Jan 1.
 - Same-bank (F007) cases use the one-working-day clock.
 - No acknowledgement after 3 days leads to `prepare_cbn_file`.
+- The 30-day and 90-day rules start from `bank_decision_recorded`, not from any bank reply, and give `warn_at` 7 and 14 days before `due_at`.
 - `canTransition` allows `closed` from every open status, including `needs_review` and `ready_to_send`, when the user confirms the credit or withdraws.
 - `canTransition` refuses `closed` from a bank reply or the daily check, and refuses any move out of `closed`.
