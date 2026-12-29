@@ -4,7 +4,9 @@ How Chaser runs on its Fly.io Sprite. **Owner:** Hussein ([@Al-hussein31](https:
 
 The Fly.io Free plan allows one user, so only Hussein deploys. Everyone else builds and tests locally and reaches the Sprite through `main`.
 
-Commands come from the Sprites 2 docs ([docs.fly.io/sprites](https://docs.fly.io/sprites)). Lines marked **check** have not been run on our Sprite yet; fix them here once they are proven.
+Commands come from the Sprites 2 docs ([docs.fly.io/sprites](https://docs.fly.io/sprites)). Steps 1 to 4 were run on Dec 29; lines still marked **check** have not been run yet.
+
+The organization's slug is `personal` (its name is Hussein Yahaya). Sprite URL: `https://chaser-bqsqq.sprites.app`; the server's service URL is `https://http--chaser--default--hussein-yahaya.sprites.app`.
 
 ## How keys reach the code
 
@@ -19,36 +21,43 @@ When a gateway address is set, it wins and no key is sent.
 
 ## Deploy steps
 
-1. **Create the Sprite** in the `hussein-yahaya` organization. **check**
+1. **Create the Sprite.** Done Dec 29.
 
    ```bash
-   fly sprites create -o hussein-yahaya chaser
+   fly sprites create -o personal chaser --skip-console
+   fly sprites use chaser -o personal   # later commands in this folder target it
    ```
 
 2. **Grant the connectors.** In the Fly dashboard (Sprites, then Connectors), Google Gemini, AgentMail and Box are already set up with the `chaser*` name prefix, so the `chaser` Sprite can use them.
 
-3. **Find the gateway addresses.** On the Sprite:
+3. **Find the gateway addresses.** From the Mac:
 
    ```bash
-   for p in gemini agentmail box; do sprite-env connectors find "$p"; done
+   for p in gemini agentmail box; do fly sprites connectors find "$p" -s chaser --json; done
    ```
 
-   Each prints JSON. Copy `connector.gateway_base_url` into `.env` as `GEMINI_GATEWAY_URL`, `AGENTMAIL_GATEWAY_URL` and `BOX_GATEWAY_URL`, and read `connector.usage_snippet` to confirm which path follows the address (for AgentMail, `/v0/inboxes/...`). **check** the provider names: `sprite-env connectors list` shows them.
+   Copy each `connector.gateway_base_url` into the Sprite's `.env` as `GEMINI_GATEWAY_URL`, `AGENTMAIL_GATEWAY_URL` and `BOX_GATEWAY_URL`. All three are `connected`. Paths follow the address as in each provider's own API: `/v1beta/models/<model>:generateContent`, `/v0/inboxes/...`, `/2.0/folders/...`. Box uploads go to `/upload/files/content` on the same gateway address, at most 50 MiB.
 
-4. **Install and start the server** on port 8080, as a service so it starts again whenever the Sprite wakes:
+   Checked Dec 29: AgentMail `/v0/auth/me` and the case inbox answer 200. Gemini `gemini-3.5-flash-lite` reads an inline image with a response schema (`gemini-2.5-flash` is closed to new users). Calls in quick succession on the free tier can get 403, so retry with a pause. Box answers `500 oauth_unreachable`: reconnect Box in the Fly dashboard.
+
+4. **Install and start the server** on port 8080, as a service so it starts again whenever the Sprite wakes. Done Dec 29, from `dev` until the first release reaches `main`:
 
    ```bash
-   git clone https://github.com/Lodenix/transfer-chaser.git && cd transfer-chaser
+   git clone -b dev https://github.com/Lodenix/transfer-chaser.git && cd transfer-chaser
    npm ci && npm run build
-   cp .env.example .env   # then fill in the Sprite values, PORT=8080
-   sprite-env service register http --port 8080 --protocol http --restart always \
-     -- node --env-file=.env apps/server/dist/index.js
+   # .env: PORT=8080, DATABASE_PATH=/home/sprite/data/chaser.sqlite, AGENTMAIL_INBOX_ID,
+   # AI_MODEL=gemini-3.5-flash-lite and the three *_GATEWAY_URL lines. chmod 600 .env
+   sprite-env services create http --port 8080 --protocol http --restart always -- \
+     /bin/sh -lc "cd /home/sprite/transfer-chaser && exec node --env-file=.env apps/server/dist/index.js"
+   curl localhost:8080/api/health   # {"status":"ok"}
    ```
+
+   The Sprite has Node 26 and git. `sprite-env services list` shows the service, its URL and its exposure, which stays `authenticated` until step 5.
 
 5. **Make the URL public**, so AgentMail can reach the webhook. The signature check protects it. **check**
 
    ```bash
-   fly sprites config update -o hussein-yahaya chaser --url-auth public
+   fly sprites config update -o personal chaser --url-auth public
    ```
 
 6. **Create the AgentMail webhook** for the case inbox, from the Sprite, through the gateway:
@@ -64,7 +73,7 @@ When a gateway address is set, it wins and no key is sent.
 7. **Add the daily check**: a Sprites Automation at 07:00 Lagos time. **check**
 
    ```bash
-   fly sprites automations create -o hussein-yahaya chaser daily-tick \
+   fly sprites automations create -o personal chaser daily-tick \
      --cron '0 7 * * *' --timezone Africa/Lagos \
      --exec -- /bin/sh -c 'cd ~/transfer-chaser && npm run tick --workspace apps/server'
    ```
@@ -76,5 +85,5 @@ When a gateway address is set, it wins and no key is sent.
 ## Updating
 
 ```bash
-cd ~/transfer-chaser && git pull && npm ci && npm run build && sprite-env service restart http
+cd ~/transfer-chaser && git pull && npm ci && npm run build && sprite-env services restart http
 ```
