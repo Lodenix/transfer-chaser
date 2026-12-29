@@ -77,7 +77,10 @@ The case's timeline. Append only: events are never edited or deleted.
 | `evidence_url` | string or null | Box file, stored email, or upload |
 | `data` | JSON or null | Extra fields for this event type |
 
-**EventType:** `alert_uploaded`, `fields_extracted`, `fields_corrected`, `fields_confirmed`, `draft_created`, `draft_approved`, `complaint_sent`, `bank_reply_received`, `reply_summarised`, `tracking_number_recorded`, `deadline_set`, `deadline_passed`, `second_review_requested`, `cbn_file_prepared`, `credit_confirmed`, `case_withdrawn`, `upload_rejected`.
+**EventType:** `alert_uploaded`, `fields_extracted`, `fields_corrected`, `fields_confirmed`, `draft_created`, `draft_approved`, `complaint_sent`, `bank_reply_received`, `reply_summarised`, `tracking_number_recorded`, `deadline_set`, `deadline_passed`, `second_review_requested`, `bank_decision_recorded`, `deadline_warned`, `cbn_file_prepared`, `credit_confirmed`, `case_withdrawn`, `upload_rejected`.
+
+- `bank_decision_recorded`: the user confirms the date of the bank's decision. Actor is always `user`; `data` is `{ "decided_at": "<ISO time>" }`. A bank email that looks like a decision is shown as a suggestion, never recorded by itself. The 30-day and 90-day windows count from this event.
+- `deadline_warned`: the daily check warned the user that a window is about to close. Actor is `system`; `data` is `{ "rule_id": "<RuleId>", "due_at": "<ISO time>" }`. Recorded once per rule and window.
 
 ## Draft
 

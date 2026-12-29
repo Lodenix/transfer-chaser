@@ -23,7 +23,7 @@ An incoming request wakes a sleeping Sprite, so the webhook is the wake-up for r
 
 A Sprites Automation runs `npm run tick --workspace apps/server` once a day at 07:00 Lagos time, and the server also runs it after each webhook.
 
-`tick` loads every open case, asks the rules engine for its deadline, and for each one that has passed: records `deadline_passed`, creates the draft the rule asks for, and updates `next_deadline_at`. It never sends anything. It is safe to run twice.
+`tick` loads every open case and asks the rules engine for its deadline. When `warn_at` has passed and no `deadline_warned` exists for that rule and due time, it records `deadline_warned`. When the deadline has passed, it records `deadline_passed`, creates the draft the rule asks for, and updates `next_deadline_at`. It never sends anything. It is safe to run twice.
 
 ## Connector gateway
 
