@@ -1,0 +1,40 @@
+import type { CaseSummary } from '../contracts/case.js';
+
+export const sampleCases: CaseSummary[] = [
+  {
+    id: 'case-1',
+    code: 'CH-0001',
+    status: 'awaiting_ack',
+    amount_kobo: 2000000,
+    currency: 'NGN',
+    sending_bank: 'providus',
+    receiving_bank: 'opay',
+    next_deadline_at: '2026-12-29T09:00:00.000Z',
+    next_action: 'Ask the bank for a tracking number',
+    simulated: true,
+  },
+  {
+    id: 'case-2',
+    code: 'CH-0002',
+    status: 'needs_review',
+    amount_kobo: 550000,
+    currency: 'NGN',
+    sending_bank: 'gtbank',
+    receiving_bank: 'palmpay',
+    next_deadline_at: null,
+    next_action: 'Check the details we read from your alert',
+    simulated: true,
+  },
+  {
+    id: 'case-3',
+    code: 'CH-0003',
+    status: 'closed',
+    amount_kobo: 1200000,
+    currency: 'NGN',
+    sending_bank: 'uba',
+    receiving_bank: 'kuda',
+    next_deadline_at: null,
+    next_action: null,
+    simulated: true,
+  },
+];
