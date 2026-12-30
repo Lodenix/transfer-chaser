@@ -1,0 +1,22 @@
+@import 'tailwindcss';
+
+/* The Lodenix look, from apps/web/README.md. */
+@theme {
+  --color-page: #0a0a0a;
+  --color-surface: #111111;
+  --color-line: #1a1a1a;
+  --color-ink: #e5e5e5;
+  --color-muted: #737373;
+  --color-accent: #22c55e;
+  --color-warn: #f59e0b;
+  --color-danger: #ef4444;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-page text-ink font-sans antialiased;
+}
