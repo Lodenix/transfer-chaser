@@ -97,6 +97,16 @@ describe('draftLetter', () => {
     ).rejects.toThrow('rule section that was not supplied');
   });
 
+  it('rejects a kobo amount presented as naira', async () => {
+    const client = new FakeClient(draftResponse('The transfer was for NGN 1250000.00.'));
+
+    await expect(
+      new LetterAssistant(client).draftLetter('follow_up', sample, sample.events, now),
+    ).rejects.toThrow('amount that does not match the case');
+    expect(client.inputs[0]?.prompt).toContain('amount_ngn');
+    expect(client.inputs[0]?.prompt).toContain('NGN 12,500.00');
+  });
+
   it('rejects a bank email address invented in the draft', async () => {
     const client = new FakeClient(
       draftResponse('Email your complaint to invented@bank.example.test.'),
