@@ -17,6 +17,8 @@
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces",
     "test": "vitest run",
+    "eval:ai": "npm run eval:ai --workspace apps/server",
+    "eval:ai:image": "npm run eval:ai:image --workspace apps/server",
     "build": "npm run build --workspaces",
     "seed": "npm run seed --workspace apps/server"
   },
