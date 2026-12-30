@@ -72,7 +72,7 @@ When a gateway address is set, it wins and no key is sent.
 
    The answer has a `secret` starting with `whsec_`. Put it in `.env` as `AGENTMAIL_WEBHOOK_SECRET` without printing it; it is the one secret the Sprite holds, because the server needs it to check signatures. Never paste it anywhere else. The server turns the webhook on only when this secret is set.
 
-7. **Add the daily check**: a Sprites Automation at 07:00 Lagos time. **check**
+7. **Add the daily check**: a Sprites Automation at 07:00 Lagos time, once `npm run tick` is on the Sprite. **check**
 
    ```bash
    fly sprites automations create -o personal chaser daily-tick \
@@ -82,7 +82,7 @@ When a gateway address is set, it wins and no key is sent.
 
    A missed run is caught up once, within an hour. To change the time zone, delete the automation and create it again.
 
-8. **Wake-up test.** Let the Sprite sleep (it idles after 30 seconds), send an email to `lodenix-chaser@agentmail.to` with a case code such as `CH-0001` in the subject, and check the server log for `filed ... under case`.
+8. **Wake-up test.** Let the Sprite sleep (it idles after 30 seconds), send an email to `lodenix-chaser@agentmail.to` with a case code such as `CH-0001` in the subject, and check `inbox_messages` in the database. Done Dec 30: sent at 17:17:54 UTC while the Sprite was suspended, saved at 17:18:09 (unmatched, since no case CH-0001 existed yet).
 
 ## Updating
 
