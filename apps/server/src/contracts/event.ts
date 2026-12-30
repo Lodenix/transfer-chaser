@@ -12,6 +12,8 @@ export const EVENT_TYPES = [
   'deadline_set',
   'deadline_passed',
   'second_review_requested',
+  'bank_decision_recorded',
+  'deadline_warned',
   'cbn_file_prepared',
   'credit_confirmed',
   'case_withdrawn',

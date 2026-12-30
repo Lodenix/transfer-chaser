@@ -61,6 +61,11 @@ export const migrations: string[] = [
     SELECT RAISE(ABORT, 'case events cannot be edited');
   END;
 
+  CREATE TRIGGER case_events_never_deleted BEFORE DELETE ON case_events
+  BEGIN
+    SELECT RAISE(ABORT, 'case events cannot be deleted');
+  END;
+
   CREATE TABLE drafts (
     id TEXT PRIMARY KEY,
     case_id TEXT NOT NULL REFERENCES cases (id) ON DELETE CASCADE,

@@ -53,4 +53,15 @@ describe('database', () => {
 
     expect(() => db.exec("UPDATE case_events SET text = 'changed'")).toThrow(/cannot be edited/);
   });
+
+  it('never lets an event be deleted, even with its case', () => {
+    const db = openDatabase(':memory:');
+    db.exec(addUser);
+    db.exec(addCase);
+    db.exec(`INSERT INTO case_events (id, case_id, at, type, actor, text)
+      VALUES ('event-1', 'case-1', '2026-12-28T08:00:00.000Z', 'alert_uploaded', 'user', 'Uploaded')`);
+
+    expect(() => db.exec('DELETE FROM case_events')).toThrow(/cannot be deleted/);
+    expect(() => db.exec('DELETE FROM cases')).toThrow(/cannot be deleted/);
+  });
 });
