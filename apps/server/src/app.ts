@@ -1,13 +1,18 @@
 import type { DatabaseSync } from 'node:sqlite';
 import express, { type Express, type Router } from 'express';
 import { createSessionRouter, requireUser } from './auth/routes.js';
-import { createCasesRouter } from './cases/routes.js';
+import { createCasesRouter, createDemoCasesRouter, createDraftsRouter } from './cases/routes.js';
+import { createCaseStore } from './cases/store.js';
 import { handleError } from './errors.js';
 
 export type AppOptions = {
   /** `POST /webhook/agentmail`. Left out when the webhook secret is not set. */
   agentMailWebhook?: Router;
+  /** The case inbox every complaint copies, so the bank's replies reach the case. */
+  caseInbox?: string;
 };
+
+const DEFAULT_CASE_INBOX = 'lodenix-chaser@agentmail.to';
 
 // Built separately from index.ts so tests can use the app without a fixed port.
 export function createApp(
@@ -29,8 +34,11 @@ export function createApp(
   app.use('/api/session', createSessionRouter(db, now));
 
   // Public, with made-up data only.
-  app.use('/api/demo/cases', createCasesRouter());
-  app.use('/api/cases', requireUser(db, now), createCasesRouter());
+  app.use('/api/demo/cases', createDemoCasesRouter());
+
+  const store = createCaseStore(db, options.caseInbox ?? DEFAULT_CASE_INBOX);
+  app.use('/api/cases', requireUser(db, now), createCasesRouter(store, now));
+  app.use('/api/drafts', requireUser(db, now), createDraftsRouter(store, now));
 
   app.use(handleError);
 

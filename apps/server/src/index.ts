@@ -24,7 +24,10 @@ if (secret && inboxId) {
   console.log('AgentMail webhook is off: set AGENTMAIL_WEBHOOK_SECRET and AGENTMAIL_INBOX_ID.');
 }
 
-createApp(db, () => new Date(), { agentMailWebhook }).listen(port, (error) => {
-  if (error) throw error;
-  console.log(`Chaser server listening on port ${port}`);
-});
+createApp(db, () => new Date(), { agentMailWebhook, caseInbox: inboxId || undefined }).listen(
+  port,
+  (error) => {
+    if (error) throw error;
+    console.log(`Chaser server listening on port ${port}`);
+  },
+);

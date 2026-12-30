@@ -71,12 +71,19 @@ describe('server', () => {
     }
   });
 
-  it('shows one case in full after a login', async () => {
-    const headers = { cookie: await logIn() };
-    const response = await fetch(`${baseUrl}/api/cases/case-1`, { headers });
+  it('shows one demo case in full without a login', async () => {
+    const response = await fetch(`${baseUrl}/api/demo/cases/case-1`);
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(sampleCaseDetails[0]);
+  });
+
+  it('shows a new user an empty case list, not the demo cases', async () => {
+    const headers = { cookie: await logIn() };
+    const response = await fetch(`${baseUrl}/api/cases`, { headers });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ items: [] });
   });
 
   it('answers 404 for a case that does not exist', async () => {
