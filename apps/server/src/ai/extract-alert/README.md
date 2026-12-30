@@ -7,7 +7,7 @@
 1. Install the workspace dependencies from the repository root:
 
    ```sh
-   pnpm install
+   npm install
    ```
 
 2. Add a local Gemini key to the ignored root `.env` file:
@@ -26,7 +26,7 @@ The synthetic fixtures are in `fixtures/receipts.json`. The evaluator creates re
 Run it from the repository root:
 
 ```sh
-pnpm eval:ai
+npm run eval:ai
 ```
 
 The command exits with a failure code if an amount or reference is wrong, or if a returned quote is missing from the extracted source text.
@@ -42,7 +42,7 @@ AI_EVAL_IMAGE_PATHS=C:\Users\you\Downloads\receipt.jpg;C:\Users\you\Downloads\re
 Run the image evaluation from the repository root:
 
 ```sh
-pnpm eval:ai:image
+npm run eval:ai:image
 ```
 
 The evaluator prints all extracted fields, confidence values, evidence quotes, quote checks, and redacted source text for each file. It also runs a synthetic visible-PIN rejection check. Receipt paths are not printed. Keep eval output local; do not paste real receipt results into repository files or commit them.
@@ -54,7 +54,7 @@ To evaluate another group of files, replace the paths in `.env` and rerun the co
 Run the repository tests from the root:
 
 ```sh
-pnpm test
+npm test
 ```
 
 The extraction unit tests use made-up inputs and a fake Gemini client, so they do not need a key or network access.
