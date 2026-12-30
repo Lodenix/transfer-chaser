@@ -1,0 +1,77 @@
+{
+  "version": "cbn-cpr-2019",
+  "document": "https://www.cbn.gov.ng/Out/2019/CCD/CBN%20Consumer%20Protection%20Regulations.pdf",
+  "rules": [
+    {
+      "id": "cpr-6-3-2-acknowledgement",
+      "applies_to": { "status": "awaiting_ack" },
+      "limit": { "amount": 24, "unit": "hours" },
+      "starts_from": "complaint_sent",
+      "on_expiry": "remind_tracking_number",
+      "source": "CBN Consumer Protection Regulations 2019, sections 6.2.2 and 6.3.2"
+    },
+    {
+      "id": "cpr-6-4-1-b-no-acknowledgement",
+      "applies_to": { "status": "awaiting_ack" },
+      "limit": { "amount": 3, "unit": "days" },
+      "starts_from": "complaint_sent",
+      "on_expiry": "prepare_cbn_file",
+      "source": "CBN Consumer Protection Regulations 2019, section 6.4.1(b)",
+      "note": "The section says days, not working days."
+    },
+    {
+      "id": "annex-d-j019-first-review",
+      "applies_to": { "status": "first_review", "transfer_type": "interbank" },
+      "limit": { "amount": 3, "unit": "working_days" },
+      "starts_from": "tracking_number_recorded",
+      "on_expiry": "draft_follow_up",
+      "source": "CBN Consumer Protection Regulations 2019, Annexure D, J019",
+      "note": "J019 is Internet Banking Funds Transfer Failure; applied to interbank app transfers by our reading."
+    },
+    {
+      "id": "annex-d-j019-second-review",
+      "applies_to": { "status": "second_review", "transfer_type": "interbank" },
+      "limit": { "amount": 2, "unit": "working_days" },
+      "starts_from": "second_review_requested",
+      "on_expiry": "prepare_cbn_file",
+      "source": "CBN Consumer Protection Regulations 2019, Annexure D, J019",
+      "note": "J019 is Internet Banking Funds Transfer Failure; applied to interbank app transfers by our reading."
+    },
+    {
+      "id": "annex-d-f007-first-review",
+      "applies_to": { "status": "first_review", "transfer_type": "same_bank" },
+      "limit": { "amount": 1, "unit": "working_days" },
+      "starts_from": "tracking_number_recorded",
+      "on_expiry": "draft_follow_up",
+      "source": "CBN Consumer Protection Regulations 2019, Annexure D, F007",
+      "note": "F007 is Intrabank Transfer Failure."
+    },
+    {
+      "id": "annex-d-f007-second-review",
+      "applies_to": { "status": "second_review", "transfer_type": "same_bank" },
+      "limit": { "amount": 1, "unit": "working_days" },
+      "starts_from": "second_review_requested",
+      "on_expiry": "prepare_cbn_file",
+      "source": "CBN Consumer Protection Regulations 2019, Annexure D, F007",
+      "note": "F007 is Intrabank Transfer Failure."
+    },
+    {
+      "id": "cpr-6-3-13-second-review-request",
+      "applies_to": { "status": "first_review" },
+      "limit": { "amount": 30, "unit": "days" },
+      "starts_from": "bank_reply_received",
+      "on_expiry": "warn_window_closing",
+      "source": "CBN Consumer Protection Regulations 2019, section 6.3.13",
+      "note": "Runs from the bank's decision. No event marks a decision yet, so it counts from the first bank reply in the review, which is never later."
+    },
+    {
+      "id": "cpr-6-4-1-c-cbn-escalation",
+      "applies_to": { "status": "cbn_ready" },
+      "limit": { "amount": 90, "unit": "days" },
+      "starts_from": "bank_reply_received",
+      "on_expiry": "warn_window_closing",
+      "source": "CBN Consumer Protection Regulations 2019, section 6.4.1(c)",
+      "note": "Runs from the bank's decision. No event marks a decision yet, so it counts from the first bank reply in the latest review that has one."
+    }
+  ]
+}

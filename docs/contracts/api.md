@@ -39,6 +39,7 @@ No route creates a user. Test users come from the seed script (`npm run seed`); 
 | `POST /api/cases/:id/mark-sent` | `{ sent_at }` | `200 { case }`. Moves to `awaiting_ack` and sets the first deadline |
 | `POST /api/cases/:id/tracking-number` | `{ tracking_number }` | `200 { case }`. Moves to `first_review` |
 | `POST /api/cases/:id/second-review` | | `200 { case, draft }`. Moves to `second_review` |
+| `POST /api/cases/:id/bank-decision` | `{ decided_at }` | `200 { case }`. Records `bank_decision_recorded`. Only in `first_review` or `second_review`; does not change the status. `400 invalid_field` if `decided_at` is in the future |
 | `POST /api/cases/:id/confirm-credit` | `{ credited_at }` | `200 { case }`. From any open status, moves to `closed`, reason `credited`. `409 transition_not_allowed` if already closed |
 | `POST /api/cases/:id/withdraw` | | `200 { case }`. From any open status, moves to `closed`, reason `withdrawn`. `409 transition_not_allowed` if already closed |
 | `GET /api/cases/:id/cbn-file` | | `200 { cbn_file }`: every date, letter and evidence link in order |
