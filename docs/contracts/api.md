@@ -3,7 +3,7 @@
 Served by `apps/server`. Owner: Ibrahim. Used by the web app (Salman, Muhammad).
 
 - Base path: `/api`. JSON in and out, except uploads, which are `multipart/form-data`.
-- Login uses a session cookie (`HttpOnly`, `Secure`, `SameSite=Lax`). Every route except `POST /api/session`, `GET /api/demo/*` and `POST /webhooks/agentmail` requires it.
+- Login uses a session cookie (`HttpOnly`, `Secure`, `SameSite=Lax`). Every route except `POST /api/session`, `GET /api/demo/*` and `POST /webhook/agentmail` requires it.
 - Lists return `{ "items": [...] }`.
 - Errors return a status code and this body:
 
@@ -62,7 +62,7 @@ No route creates a user. Test users come from the seed script (`npm run seed`); 
 
 | Method and path | Notes |
 |---|---|
-| `POST /webhooks/agentmail` | Signature checked first; see [inbox.md](inbox.md). Returns `204` quickly and processes after |
+| `POST /webhook/agentmail` | Signature checked first; see [inbox.md](inbox.md). Returns `204` quickly and processes after |
 
 ## Shapes
 

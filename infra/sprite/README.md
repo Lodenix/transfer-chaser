@@ -54,21 +54,23 @@ When a gateway address is set, it wins and no key is sent.
 
    The Sprite has Node 26 and git. `sprite-env services list` shows the service, its URL and its exposure, which stays `authenticated` until step 5.
 
-5. **Make the URL public**, so AgentMail can reach the webhook. The signature check protects it. **check**
+5. **Make the URL public**, so AgentMail can reach the webhook. The signature check protects it. Done Dec 30.
 
    ```bash
    fly sprites config update -o personal chaser --url-auth public
    ```
 
-6. **Create the AgentMail webhook** for the case inbox, from the Sprite, through the gateway:
+6. **Create the AgentMail webhook** for the case inbox, from the Sprite, through the gateway. Done Dec 30 (webhook `ep_3OCP0oybtcoC3R9IBeMEdDXzVcX`).
 
    ```bash
    curl -sS -X POST "$AGENTMAIL_GATEWAY_URL/v0/inboxes/lodenix-chaser%40agentmail.to/webhooks" \
      -H 'content-type: application/json' \
-     -d '{"url":"https://<sprite-url>/webhooks/agentmail","event_types":["message.received"]}'
+     -d '{"url":"https://chaser-bqsqq.sprites.app/webhook/agentmail","event_types":["message.received"]}'
    ```
 
-   The answer has a `secret` starting with `whsec_`. Put it in `.env` as `AGENTMAIL_WEBHOOK_SECRET`; it is the one secret the Sprite holds, because the server needs it to check signatures. Never paste it anywhere else.
+   The gateway only accepts this Sprite's own URL with the path `/webhook/agentmail` (singular), only `message.received`, and one inbox. Anything else gets `403`. It also refuses to list webhooks (`GET .../webhooks` is not supported by the connector), so keep the webhook ID above.
+
+   The answer has a `secret` starting with `whsec_`. Put it in `.env` as `AGENTMAIL_WEBHOOK_SECRET` without printing it; it is the one secret the Sprite holds, because the server needs it to check signatures. Never paste it anywhere else. The server turns the webhook on only when this secret is set.
 
 7. **Add the daily check**: a Sprites Automation at 07:00 Lagos time. **check**
 

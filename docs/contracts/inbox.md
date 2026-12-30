@@ -10,7 +10,7 @@ Code in `apps/server/src/inbox/` and `infra/sprite/`. Owner: Hussein. Used by th
 
 ## AgentMail webhook
 
-`POST /webhooks/agentmail`
+`POST /webhook/agentmail` (singular: the Fly AgentMail connector only accepts this path)
 
 1. Verify the signature header with the webhook secret before reading the body. Reject with `401` if it fails.
 2. Reject events older than 5 minutes, and ignore an event ID already seen.

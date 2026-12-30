@@ -59,7 +59,7 @@ async function start(overrides: Partial<AgentMailWebhookDeps> = {}) {
 
   const app = express();
   app.use(
-    '/webhooks/agentmail',
+    '/webhook/agentmail',
     createAgentMailWebhookRouter({
       secret: SECRET,
       inboxId: INBOX,
@@ -73,7 +73,7 @@ async function start(overrides: Partial<AgentMailWebhookDeps> = {}) {
   );
   server = app.listen(0);
   await new Promise((resolve) => server?.once('listening', resolve));
-  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/webhooks/agentmail`;
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/webhook/agentmail`;
 
   const post = (body: string, headers: Record<string, string>) =>
     fetch(url, { method: 'POST', body, headers });
@@ -82,7 +82,7 @@ async function start(overrides: Partial<AgentMailWebhookDeps> = {}) {
   return { store, fetchMessage, onReply, logs, post, settled };
 }
 
-describe('POST /webhooks/agentmail', () => {
+describe('POST /webhook/agentmail', () => {
   it('answers 204, fetches the message and files it under its case', async () => {
     const { store, fetchMessage, onReply, post, settled } = await start();
     const body = eventBody();

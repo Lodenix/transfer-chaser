@@ -6,7 +6,7 @@ Contract: [docs/contracts/inbox.md](../../../../docs/contracts/inbox.md). Verify
 
 | File | What it does |
 |---|---|
-| `webhook.ts` | `POST /webhooks/agentmail`: checks the Svix signature and age, ignores repeats, answers 204, then files the email |
+| `webhook.ts` | `POST /webhook/agentmail`: checks the Svix signature and age, ignores repeats, answers 204, then files the email |
 | `agentmail.ts` | The webhook and message shapes, and `getMessage()` through the AgentMail connector |
 | `match.ts` | `matchReply()`: by case code in the subject, then by transfer reference, else unmatched |
 | `store.ts` | What the inbox needs from storage, and a memory version for tests |

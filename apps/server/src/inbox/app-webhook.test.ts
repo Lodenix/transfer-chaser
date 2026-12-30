@@ -64,7 +64,7 @@ describe('AgentMail webhook in the app', () => {
 
   function post(body: string, secret = SECRET) {
     const at = new Date();
-    return fetch(`${baseUrl}/webhooks/agentmail`, {
+    return fetch(`${baseUrl}/webhook/agentmail`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
