@@ -87,4 +87,29 @@ export const migrations: string[] = [
     expires_at TEXT NOT NULL
   ) STRICT;
   `,
+  `
+  -- Webhook event IDs already handled, so an AgentMail retry is not filed twice.
+  CREATE TABLE inbox_events (
+    event_id TEXT PRIMARY KEY,
+    claimed_at TEXT NOT NULL
+  ) STRICT;
+
+  -- Every bank email, matched or not. The text is untrusted: shown, never acted on.
+  CREATE TABLE inbox_messages (
+    message_id TEXT PRIMARY KEY,
+    thread_id TEXT NOT NULL,
+    inbox_id TEXT NOT NULL,
+    from_address TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    text TEXT NOT NULL,
+    received_at TEXT NOT NULL,
+    attachment_count INTEGER NOT NULL CHECK (attachment_count >= 0),
+    case_id TEXT REFERENCES cases (id),
+    matched_by TEXT NOT NULL CHECK (matched_by IN ('code', 'reference', 'none')),
+    unmatched_reason TEXT,
+    CHECK ((matched_by = 'none') = (case_id IS NULL))
+  ) STRICT;
+
+  CREATE INDEX inbox_messages_by_case ON inbox_messages (case_id, received_at);
+  `,
 ];
