@@ -3,12 +3,14 @@ import { ApiRequestError, api, type User } from './api';
 import { CaseDetail } from './screens/CaseDetail';
 import { CaseList } from './screens/CaseList';
 import { Login } from './screens/Login';
+import { NewCase } from './screens/NewCase';
 import { Loading, Notice } from './ui';
 
 // Hash routes keep the app a set of static files the server can serve as they are.
-type Route = { name: 'cases' } | { name: 'case'; id: string };
+type Route = { name: 'cases' } | { name: 'new' } | { name: 'case'; id: string };
 
 function readRoute(hash: string): Route {
+  if (hash === '#/new') return { name: 'new' };
   const match = /^#\/cases\/([^/]+)$/.exec(hash);
   return match?.[1] ? { name: 'case', id: decodeURIComponent(match[1]) } : { name: 'cases' };
 }
@@ -70,7 +72,9 @@ export function App() {
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-8">
-        {route.name === 'case' ? <CaseDetail id={route.id} now={now} /> : <CaseList now={now} />}
+        {route.name === 'case' && <CaseDetail key={route.id} id={route.id} now={now} />}
+        {route.name === 'new' && <NewCase />}
+        {route.name === 'cases' && <CaseList now={now} />}
       </main>
     </div>
   );
