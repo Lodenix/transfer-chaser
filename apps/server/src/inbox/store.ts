@@ -13,10 +13,7 @@ export type InboxReply = {
   match: ReplyMatch;
 };
 
-/**
- * What the inbox needs from storage. The SQLite version lands with the database (#6); the memory
- * version below runs the tests and local development until then.
- */
+/** What the inbox needs from storage: `sqlite-store.ts` on the Sprite, the memory version in tests. */
 export type InboxStore = {
   /** Records a webhook event ID. Resolves false if it was already recorded. */
   claimEvent(eventId: string, at: string): Promise<boolean>;

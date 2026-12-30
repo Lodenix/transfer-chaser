@@ -24,7 +24,7 @@ export type AgentMailWebhookDeps = {
 };
 
 /**
- * `POST /webhooks/agentmail`, as in docs/contracts/inbox.md:
+ * `POST /webhook/agentmail`, as in docs/contracts/inbox.md:
  * 1. verify the signature before reading the body (401 if it fails),
  * 2. reject events older than 5 minutes and ignore an event ID already seen,
  * 3. answer 204 at once, then
