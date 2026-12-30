@@ -89,6 +89,14 @@ describe('draftLetter', () => {
     ).rejects.toThrow('rule section that was not supplied');
   });
 
+  it('rejects an annexure for the wrong transfer type', async () => {
+    const client = new FakeClient(draftResponse('See Annexure D, F007.'));
+
+    await expect(
+      new LetterAssistant(client).draftLetter('follow_up', sample, sample.events, now),
+    ).rejects.toThrow('rule section that was not supplied');
+  });
+
   it('rejects a bank email address invented in the draft', async () => {
     const client = new FakeClient(
       draftResponse('Email your complaint to invented@bank.example.test.'),
