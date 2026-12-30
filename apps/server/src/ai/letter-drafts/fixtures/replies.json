@@ -1,0 +1,77 @@
+[
+  {
+    "id": "reply-01",
+    "email": {
+      "from": "support@example-bank.test",
+      "subject": "We received your complaint CH-0042",
+      "received_at": "2026-12-02T11:00:00.000Z",
+      "body": "We acknowledge your transfer complaint. Your tracking number is BANK-TRACK-42. Our team is reviewing the transaction."
+    },
+    "expected": {
+      "kind": "acknowledgement",
+      "tracking_number": "BANK-TRACK-42",
+      "says_resolved": false,
+      "suggested_next_step": "record_tracking_number"
+    }
+  },
+  {
+    "id": "reply-02",
+    "email": {
+      "from": "resolutions@example-bank.test",
+      "subject": "Decision for CH-0042",
+      "received_at": "2026-12-10T15:00:00.000Z",
+      "body": "Our investigation is complete. We reversed the transfer and consider this complaint resolved. Please check your account."
+    },
+    "expected": {
+      "kind": "decision",
+      "tracking_number": null,
+      "says_resolved": true,
+      "suggested_next_step": "ask_user_to_check_credit"
+    }
+  },
+  {
+    "id": "reply-03",
+    "email": {
+      "from": "support@example-bank.test",
+      "subject": "More information needed for CH-0042",
+      "received_at": "2026-12-04T09:15:00.000Z",
+      "body": "Please send the transfer receipt and the date you made the payment so we can continue reviewing your complaint."
+    },
+    "expected": {
+      "kind": "request_for_info",
+      "tracking_number": null,
+      "says_resolved": false,
+      "suggested_next_step": "send_info"
+    }
+  },
+  {
+    "id": "reply-04",
+    "email": {
+      "from": "no-reply@example-bank.test",
+      "subject": "Automatic response: CH-0042",
+      "received_at": "2026-12-03T00:00:00.000Z",
+      "body": "This is an automatic acknowledgement that your message was delivered. Replies to this mailbox are not monitored."
+    },
+    "expected": {
+      "kind": "auto_reply",
+      "tracking_number": null,
+      "says_resolved": false,
+      "suggested_next_step": "wait"
+    }
+  },
+  {
+    "id": "reply-05",
+    "email": {
+      "from": "helpdesk@example-bank.test",
+      "subject": "Update on CH-0042",
+      "received_at": "2026-12-05T13:25:00.000Z",
+      "body": "Our mortgage rates changed this month. Please review the updated home loan information on our website."
+    },
+    "expected": {
+      "kind": "other",
+      "tracking_number": null,
+      "says_resolved": false,
+      "suggested_next_step": "none"
+    }
+  }
+]

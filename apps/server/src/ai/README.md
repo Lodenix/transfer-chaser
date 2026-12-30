@@ -12,6 +12,8 @@ Contract: [docs/contracts/ai-output.md](../../../../docs/contracts/ai-output.md)
 
 Run the offline tests with `npm test`. The synthetic evaluator scores ten made-up receipts. The local image evaluator supports a single path or multiple semicolon-separated paths, and accepts images and PDFs. Keep real receipt files outside the repository and keep their evaluation output local. Setup details are in [extract-alert/README.md](extract-alert/README.md).
 
+Letter drafts and bank email summaries live in [letter-drafts/](letter-drafts/). Run their synthetic case and five reply evaluations with `npm run eval:ai:letters` from the repository root.
+
 Rules that matter most here:
 
 - Return data, never actions.

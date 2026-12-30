@@ -406,8 +406,7 @@ export class AlertReader {
     const raw = rawResponseSchema.safeParse(
       await this.client.generateJson({
         prompt: PROMPT,
-        mimeType: prepared.mimeType,
-        data: prepared.data,
+        file: { mimeType: prepared.mimeType, data: prepared.data },
         responseSchema,
       }),
     );

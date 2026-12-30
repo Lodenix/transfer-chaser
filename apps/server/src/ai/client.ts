@@ -8,8 +8,7 @@ const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
 export type GeminiInput = {
   prompt: string;
-  mimeType: string;
-  data: string;
+  file?: { mimeType: string; data: string };
   responseSchema: Record<string, unknown>;
 };
 
@@ -49,7 +48,7 @@ export class GeminiClient implements GeminiJsonClient {
                 role: 'user',
                 parts: [
                   { text: input.prompt },
-                  { inlineData: { mimeType: input.mimeType, data: input.data } },
+                  ...(input.file ? [{ inlineData: input.file }] : []),
                 ],
               },
             ],
