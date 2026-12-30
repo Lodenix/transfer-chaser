@@ -1,6 +1,6 @@
 import type { BankId } from '../../contracts/bank.js';
 import type { Case } from '../../contracts/case.js';
-import type { CaseEvent } from '../../rules/types.js';
+import type { CaseEvent } from '../../contracts/event.js';
 import type { Field } from '../extract-alert/types.js';
 
 export type LetterKind = 'complaint' | 'follow_up' | 'second_review' | 'cbn_file';

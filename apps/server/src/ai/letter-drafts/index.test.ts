@@ -12,12 +12,17 @@ const kinds: LetterKind[] = ['complaint', 'follow_up', 'second_review', 'cbn_fil
 
 class FakeClient implements GeminiJsonClient {
   inputs: GeminiInput[] = [];
+  private readonly responses: unknown[];
 
-  constructor(private readonly response: unknown) {}
+  constructor(response: unknown | readonly unknown[]) {
+    this.responses = Array.isArray(response) ? [...response] : [response];
+  }
 
   async generateJson(input: GeminiInput): Promise<unknown> {
     this.inputs.push(input);
-    return this.response;
+    const response = this.responses[Math.min(this.inputs.length - 1, this.responses.length - 1)];
+    if (response instanceof Error) throw response;
+    return response;
   }
 }
 
@@ -73,6 +78,37 @@ describe('draftLetter', () => {
     ).rejects.toThrow('date that was not supplied');
   });
 
+  it('accepts contract event types and checks written dates in Lagos time under any host TZ', async () => {
+    const client = new FakeClient(
+      draftResponse(
+        'The decision was recorded on 28 December 2026. The Lagos deadline warning was on 29 December 2026.',
+      ),
+    );
+    const events: DraftEvent[] = [
+      ...sample.events,
+      { type: 'bank_decision_recorded', at: '2026-12-28T09:00:00.000Z' },
+      { type: 'deadline_warned', at: '2026-12-28T23:30:00.000Z' },
+    ];
+    const originalTimeZone = process.env.TZ;
+    const results = [];
+
+    try {
+      for (const timeZone of ['Africa/Lagos', 'UTC']) {
+        process.env.TZ = timeZone;
+        results.push(
+          await new LetterAssistant(client).draftLetter('follow_up', sample, events, now),
+        );
+      }
+    } finally {
+      if (originalTimeZone === undefined) delete process.env.TZ;
+      else process.env.TZ = originalTimeZone;
+    }
+
+    expect(results).toHaveLength(2);
+    expect(results[0]?.body).toBe(results[1]?.body);
+    expect(client.inputs).toHaveLength(2);
+  });
+
   it('rejects an unsupported date written in month-name format', async () => {
     const client = new FakeClient(draftResponse('The deadline is December 31, 2026.'));
 
@@ -105,6 +141,14 @@ describe('draftLetter', () => {
     ).rejects.toThrow('amount that does not match the case');
     expect(client.inputs[0]?.prompt).toContain('amount_ngn');
     expect(client.inputs[0]?.prompt).toContain('NGN 12,500.00');
+  });
+
+  it('rejects an incorrect amount written with the Nigerian N symbol', async () => {
+    const client = new FakeClient(draftResponse('The transfer amount was N20,000.'));
+
+    await expect(
+      new LetterAssistant(client).draftLetter('follow_up', sample, sample.events, now),
+    ).rejects.toThrow('amount that does not match the case');
   });
 
   it('rejects a bank email address invented in the draft', async () => {
@@ -154,14 +198,43 @@ describe('summariseReply', () => {
     expect(result.tracking_number).toEqual({ value: null, confidence: 0, quote: null });
   });
 
-  it('rejects summaries longer than two sentences', async () => {
+  it('retries a summary longer than two sentences', async () => {
+    const client = new FakeClient([
+      replyResponse({ summary: 'First sentence. Second sentence. Third sentence.' }),
+      replyResponse({ summary: 'The bank reviewed the transfer. It will send an update.' }),
+    ]);
+    const result = await new LetterAssistant(client).summariseReply(
+      email('We received your email.'),
+    );
+
+    expect(result.summary).toBe('The bank reviewed the transfer. It will send an update.');
+    expect(client.inputs).toHaveLength(2);
+    expect(client.inputs[1]?.prompt).toContain('Rewrite only the summary');
+  });
+
+  it('falls back to the first two sentences after an unsuccessful retry', async () => {
     const client = new FakeClient(
       replyResponse({ summary: 'First sentence. Second sentence. Third sentence.' }),
     );
+    const result = await new LetterAssistant(client).summariseReply(
+      email('We received your email.'),
+    );
 
-    await expect(
-      new LetterAssistant(client).summariseReply(email('We received your email.')),
-    ).rejects.toThrow('one or two sentences');
+    expect(result.summary).toBe('First sentence. Second sentence.');
+    expect(client.inputs).toHaveLength(2);
+  });
+
+  it('falls back to the first two sentences when the retry request fails', async () => {
+    const client = new FakeClient([
+      replyResponse({ summary: 'First sentence. Second sentence. Third sentence.' }),
+      new Error('temporary provider failure'),
+    ]);
+    const result = await new LetterAssistant(client).summariseReply(
+      email('We received your email.'),
+    );
+
+    expect(result.summary).toBe('First sentence. Second sentence.');
+    expect(client.inputs).toHaveLength(2);
   });
 
   it('rejects malformed model output', async () => {

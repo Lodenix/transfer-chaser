@@ -7,6 +7,7 @@
     "start": "node dist/index.js",
     "eval:ai": "tsx --env-file-if-exists=../../.env src/ai/extract-alert/eval.ts",
     "eval:ai:image": "tsx --env-file-if-exists=../../.env src/ai/extract-alert/eval.image.ts",
+    "eval:ai:letters": "tsx --env-file-if-exists=../../.env src/ai/letter-drafts/eval.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc --project tsconfig.build.json",
     "seed": "tsx --env-file-if-exists=../../.env src/seed.ts"

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { BANK_IDS } from '../../contracts/bank.js';
+import { CASE_STATUSES } from '../../contracts/case.js';
+import { EVENT_TYPES } from '../../contracts/event.js';
 import { nextDeadline } from '../../rules/deadlines.js';
 import type { Case as RulesCase, CaseEvent as RuleCaseEvent } from '../../rules/types.js';
 import { GeminiClient, type GeminiJsonClient } from '../client.js';
@@ -34,15 +36,7 @@ const caseSchema = z.object({
   id: z.string().min(1),
   code: z.string().regex(/^CH-\d{4}$/),
   owner_id: z.string().min(1),
-  status: z.enum([
-    'needs_review',
-    'ready_to_send',
-    'awaiting_ack',
-    'first_review',
-    'second_review',
-    'cbn_ready',
-    'closed',
-  ]),
+  status: z.enum(CASE_STATUSES),
   transfer_type: z.enum(['interbank', 'same_bank']),
   amount_kobo: z.number().int().positive(),
   currency: z.literal('NGN'),
@@ -65,25 +59,7 @@ const caseSchema = z.object({
 
 const eventSchema = z.array(
   z.object({
-    type: z.enum([
-      'alert_uploaded',
-      'fields_extracted',
-      'fields_corrected',
-      'fields_confirmed',
-      'draft_created',
-      'draft_approved',
-      'complaint_sent',
-      'bank_reply_received',
-      'reply_summarised',
-      'tracking_number_recorded',
-      'deadline_set',
-      'deadline_passed',
-      'second_review_requested',
-      'cbn_file_prepared',
-      'credit_confirmed',
-      'case_withdrawn',
-      'upload_rejected',
-    ]),
+    type: z.enum(EVENT_TYPES),
     at: z.string().datetime({ offset: true }),
   }),
 );
@@ -178,7 +154,14 @@ function sectionSources(kind: LetterKind, transferType: DraftCase['transfer_type
 const emptyTrackingNumber = () => ({ value: null, confidence: 0, quote: null });
 
 function dateToken(dateTime: string): string {
-  return new Date(dateTime).toISOString().slice(0, 10);
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Lagos',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date(dateTime));
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
 }
 
 function deadlineContext(caseData: DraftCase, events: DraftEvent[], now: Date) {
@@ -187,7 +170,7 @@ function deadlineContext(caseData: DraftCase, events: DraftEvent[], now: Date) {
     transfer_type: caseData.transfer_type,
     closed_reason: caseData.closed_reason,
   } satisfies RulesCase;
-  return nextDeadline(rulesCase, events as RuleCaseEvent[], now);
+  return nextDeadline(rulesCase, events as unknown as RuleCaseEvent[], now);
 }
 
 function validDraftDates(body: string, allowedDates: ReadonlySet<string>): boolean {
@@ -199,13 +182,64 @@ function validDraftDates(body: string, allowedDates: ReadonlySet<string>): boole
     ) ?? [];
   if (
     writtenDates.some((date) => {
-      const parsed = new Date(date);
-      return Number.isNaN(parsed.getTime()) || !allowedDates.has(dateToken(parsed.toISOString()));
+      const parsed = writtenDateToken(date);
+      return parsed === null || !allowedDates.has(parsed);
     })
   ) {
     return false;
   }
   return !/\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b/.test(body);
+}
+
+const monthNumbers: Record<string, number> = {
+  jan: 1,
+  january: 1,
+  feb: 2,
+  february: 2,
+  mar: 3,
+  march: 3,
+  apr: 4,
+  april: 4,
+  may: 5,
+  jun: 6,
+  june: 6,
+  jul: 7,
+  july: 7,
+  aug: 8,
+  august: 8,
+  sep: 9,
+  september: 9,
+  oct: 10,
+  october: 10,
+  nov: 11,
+  november: 11,
+  dec: 12,
+  december: 12,
+};
+
+function writtenDateToken(date: string): string | null {
+  const parts = date.replaceAll(',', '').replaceAll('.', '').trim().split(/\s+/);
+  if (parts.length !== 3) return null;
+  const monthIndex = parts.findIndex((part) => monthNumbers[part.toLowerCase()] !== undefined);
+  if (monthIndex < 0) return null;
+  const month = monthNumbers[parts[monthIndex]?.toLowerCase() ?? ''];
+  if (month === undefined) return null;
+  const dayText = parts[monthIndex === 0 ? 1 : 0]?.replace(/(?:st|nd|rd|th)$/i, '');
+  const yearText = parts[2];
+  const day = Number(dayText);
+  const year = Number(yearText);
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  if (
+    !Number.isInteger(year) ||
+    !Number.isInteger(day) ||
+    !daysInMonth ||
+    day < 1 ||
+    day > daysInMonth
+  ) {
+    return null;
+  }
+  return `${yearText}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
 function validSections(body: string, allowedSources: readonly string[]): boolean {
@@ -229,7 +263,7 @@ function validSections(body: string, allowedSources: readonly string[]): boolean
 
 function validAmounts(body: string, amountKobo: number): boolean {
   const amounts = body.matchAll(
-    /(?:NGN|₦)\s*([\d,]+(?:\.\d{1,2})?)|([\d,]+(?:\.\d{1,2})?)\s*(?:NGN|naira)\b/gi,
+    /(?:NGN|₦|\bN(?=\d))\s*([\d,]+(?:\.\d{1,2})?)|([\d,]+(?:\.\d{1,2})?)\s*(?:NGN|naira)\b/gi,
   );
   for (const match of amounts) {
     const amount = (match[1] ?? match[2])?.replaceAll(',', '');
@@ -239,6 +273,21 @@ function validAmounts(body: string, amountKobo: number): boolean {
     if (!Number.isSafeInteger(parsedKobo) || parsedKobo !== amountKobo) return false;
   }
   return true;
+}
+
+function sentenceCount(summary: string): number {
+  return summary.split(/[.!?]+(?:\s|$)/).filter((sentence) => sentence.trim()).length;
+}
+
+function firstTwoSentences(summary: string): string {
+  return (
+    summary
+      .match(/[^.!?]+[.!?]+|[^.!?]+$/g)
+      ?.slice(0, 2)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim() ?? summary.trim()
+  );
 }
 
 export class LetterAssistant {
@@ -320,22 +369,34 @@ Email text:\n${source}`;
       await this.client.generateJson({ prompt, responseSchema: replySchema }),
     );
     if (!response.success) throw new Error('Gemini returned an invalid bank reply summary.');
-    const tracking = response.data.tracking_number;
+    let reply = response.data;
+    let summary = reply.summary.trim();
+    if (sentenceCount(summary) > 2) {
+      try {
+        const retry = replyResponseSchema.safeParse(
+          await this.client.generateJson({
+            prompt: `${prompt}\nYour previous summary had more than two sentences. Rewrite only the summary as one or two concise sentences. Keep the other fields accurate and unchanged.`,
+            responseSchema: replySchema,
+          }),
+        );
+        if (retry.success) {
+          reply = retry.data;
+          summary = reply.summary.trim();
+        }
+      } catch {
+        // Keep the first response so its first two sentences can be returned.
+      }
+      if (sentenceCount(summary) > 2) summary = firstTwoSentences(summary);
+    }
+    const tracking = reply.tracking_number;
     const validTracking =
       tracking.value !== null &&
       tracking.quote !== null &&
       source.includes(tracking.quote) &&
       tracking.quote.includes(tracking.value) &&
       hasTrackingLabelNearQuote(source, tracking.quote);
-    const summary = response.data.summary.trim();
-    const sentenceCount = summary
-      .split(/[.!?]+(?:\s|$)/)
-      .filter((sentence) => sentence.trim()).length;
-    if (sentenceCount < 1 || sentenceCount > 2) {
-      throw new Error('The bank reply summary must be one or two sentences.');
-    }
     return {
-      ...response.data,
+      ...reply,
       summary,
       tracking_number: validTracking ? tracking : emptyTrackingNumber(),
     };

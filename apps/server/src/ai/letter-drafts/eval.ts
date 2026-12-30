@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
+import { CASE_STATUSES } from '../../contracts/case.js';
 import { GeminiClient, type GeminiInput, type GeminiJsonClient } from '../client.js';
 import { LetterAssistant } from './index.js';
 import type { BankEmail, DraftCase, DraftEvent, LetterKind } from './types.js';
@@ -43,15 +44,7 @@ const caseFixture = z.object({
   id: z.string(),
   code: z.string(),
   owner_id: z.string(),
-  status: z.enum([
-    'needs_review',
-    'ready_to_send',
-    'awaiting_ack',
-    'first_review',
-    'second_review',
-    'cbn_ready',
-    'closed',
-  ]),
+  status: z.enum(CASE_STATUSES),
   transfer_type: z.enum(['interbank', 'same_bank']),
   amount_kobo: z.number().int().positive(),
   currency: z.literal('NGN'),
