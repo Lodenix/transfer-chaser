@@ -1,10 +1,30 @@
+import type { Router } from 'express';
 import { createApp } from './app.js';
+import { createConnectorClient } from './connectors.js';
 import { openDatabase } from './db/database.js';
+import { getMessage } from './inbox/agentmail.js';
+import { createSqliteInboxStore } from './inbox/sqlite-store.js';
+import { createAgentMailWebhookRouter } from './inbox/webhook.js';
 
 const port = Number(process.env.PORT || 3000);
 const db = openDatabase(process.env.DATABASE_PATH || './data/chaser.sqlite');
 
-createApp(db).listen(port, (error) => {
+const secret = process.env.AGENTMAIL_WEBHOOK_SECRET?.trim();
+const inboxId = process.env.AGENTMAIL_INBOX_ID?.trim();
+let agentMailWebhook: Router | undefined;
+if (secret && inboxId) {
+  const agentmail = createConnectorClient('agentmail');
+  agentMailWebhook = createAgentMailWebhookRouter({
+    secret,
+    inboxId,
+    store: createSqliteInboxStore(db),
+    fetchMessage: (inbox, messageId) => getMessage(agentmail, inbox, messageId),
+  });
+} else {
+  console.log('AgentMail webhook is off: set AGENTMAIL_WEBHOOK_SECRET and AGENTMAIL_INBOX_ID.');
+}
+
+createApp(db, () => new Date(), { agentMailWebhook }).listen(port, (error) => {
   if (error) throw error;
   console.log(`Chaser server listening on port ${port}`);
 });
