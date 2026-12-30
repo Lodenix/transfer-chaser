@@ -1,3 +1,4 @@
+import { dirname, join } from 'node:path';
 import type { Router } from 'express';
 import { createApp } from './app.js';
 import { createConnectorClient } from './connectors.js';
@@ -7,7 +8,8 @@ import { createSqliteInboxStore } from './inbox/sqlite-store.js';
 import { createAgentMailWebhookRouter } from './inbox/webhook.js';
 
 const port = Number(process.env.PORT || 3000);
-const db = openDatabase(process.env.DATABASE_PATH || './data/chaser.sqlite');
+const databasePath = process.env.DATABASE_PATH || './data/chaser.sqlite';
+const db = openDatabase(databasePath);
 
 const secret = process.env.AGENTMAIL_WEBHOOK_SECRET?.trim();
 const inboxId = process.env.AGENTMAIL_INBOX_ID?.trim();
@@ -24,10 +26,12 @@ if (secret && inboxId) {
   console.log('AgentMail webhook is off: set AGENTMAIL_WEBHOOK_SECRET and AGENTMAIL_INBOX_ID.');
 }
 
-createApp(db, () => new Date(), { agentMailWebhook, caseInbox: inboxId || undefined }).listen(
-  port,
-  (error) => {
-    if (error) throw error;
-    console.log(`Chaser server listening on port ${port}`);
-  },
-);
+createApp(db, () => new Date(), {
+  agentMailWebhook,
+  caseInbox: inboxId || undefined,
+  // Next to the database, so the Sprite's disk keeps both.
+  evidenceDir: join(dirname(databasePath), 'evidence'),
+}).listen(port, (error) => {
+  if (error) throw error;
+  console.log(`Chaser server listening on port ${port}`);
+});

@@ -10,6 +10,7 @@ import type { User } from '../contracts/user.js';
 import { nextDeadline } from '../rules/deadlines.js';
 import { canTransition } from '../rules/transitions.js';
 import type { CaseEvent as RulesEvent } from '../rules/types.js';
+import type { AlertExtraction } from '../ai/extract-alert/types.js';
 import { complaintLetter, secondReviewLetter, type Letter } from './letters.js';
 
 /** A refused action, with the contract's error code and a message the user can act on. */
@@ -116,11 +117,21 @@ export function createCaseStore(db: DatabaseSync, caseInbox: string) {
     actor: EventActor,
     text: string,
     data: Record<string, unknown> | null = null,
+    evidenceUrl: string | null = null,
   ): void {
     db.prepare(
       `INSERT INTO case_events (id, case_id, at, type, actor, text, evidence_url, data)
-       VALUES (?, ?, ?, ?, ?, ?, NULL, ?)`,
-    ).run(randomUUID(), caseId, at, type, actor, text, data ? JSON.stringify(data) : null);
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      randomUUID(),
+      caseId,
+      at,
+      type,
+      actor,
+      text,
+      evidenceUrl,
+      data ? JSON.stringify(data) : null,
+    );
   }
 
   function addDraft(caseId: string, kind: DraftKind, letter: Letter, at: string): Draft {
@@ -198,6 +209,63 @@ export function createCaseStore(db: DatabaseSync, caseInbox: string) {
     },
 
     detail,
+
+    /** The stored alert's file name, for its owner only. */
+    alertFile(ownerId: string, id: string): string | null {
+      findCase(ownerId, id);
+      const upload = eventsFor(id).find((event) => event.type === 'alert_uploaded');
+      return typeof upload?.data?.file === 'string' ? upload.data.file : null;
+    },
+
+    /** Opens a case from an alert the reader accepted. The user checks every field next. */
+    open(ownerId: string, id: string, extraction: AlertExtraction, file: string, now: Date) {
+      return transaction(() => {
+        const last = db
+          .prepare(`SELECT MAX(CAST(substr(code, 4) AS INTEGER)) AS n FROM cases`)
+          .get() as { n: number | null };
+        const code = `CH-${String((last.n ?? 0) + 1).padStart(4, '0')}`;
+        const f = extraction.fields;
+        const sending = f.sending_bank.value;
+        const receiving = f.receiving_bank.value;
+        const at = now.toISOString();
+        db.prepare(
+          `INSERT INTO cases (id, code, owner_id, status, transfer_type, amount_kobo, transfer_time,
+             sending_bank, receiving_bank, reference, recipient_last4, opened_at)
+           VALUES (?, ?, ?, 'needs_review', ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ).run(
+          id,
+          code,
+          ownerId,
+          sending && receiving ? (sending === receiving ? 'same_bank' : 'interbank') : null,
+          f.amount_kobo.value,
+          f.transfer_time.value,
+          sending,
+          receiving,
+          f.reference.value,
+          f.recipient_last4.value,
+          at,
+        );
+        addEvent(
+          id,
+          at,
+          'alert_uploaded',
+          'user',
+          'You uploaded the debit alert.',
+          { file },
+          `/api/cases/${id}/alert`,
+        );
+        const read = Object.values(f).filter((field) => field.value !== null).length;
+        addEvent(
+          id,
+          at,
+          'fields_extracted',
+          'agent',
+          `Chaser read ${read} of ${Object.keys(f).length} details from the alert. Check each one.`,
+          { fields: f },
+        );
+        return findCase(ownerId, id);
+      });
+    },
 
     correct(ownerId: string, id: string, fields: CaseCorrection, now: Date): Case {
       return transaction(() => {

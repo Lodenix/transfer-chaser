@@ -1,7 +1,14 @@
 import type { DatabaseSync } from 'node:sqlite';
 import express, { type Express, type Router } from 'express';
 import { createSessionRouter, requireUser } from './auth/routes.js';
-import { createCasesRouter, createDemoCasesRouter, createDraftsRouter } from './cases/routes.js';
+import { extractAlert } from './ai/extract-alert/index.js';
+import { createEvidenceFolder } from './cases/evidence.js';
+import {
+  createCasesRouter,
+  createDemoCasesRouter,
+  createDraftsRouter,
+  type UploadDeps,
+} from './cases/routes.js';
 import { createCaseStore } from './cases/store.js';
 import { handleError } from './errors.js';
 
@@ -10,6 +17,10 @@ export type AppOptions = {
   agentMailWebhook?: Router;
   /** The case inbox every complaint copies, so the bank's replies reach the case. */
   caseInbox?: string;
+  /** Where uploaded alerts are kept. Defaults to `./data/evidence`. */
+  evidenceDir?: string;
+  /** The alert reader. Defaults to Gemini through the connector; tests pass a fake. */
+  readAlert?: UploadDeps['readAlert'];
 };
 
 const DEFAULT_CASE_INBOX = 'lodenix-chaser@agentmail.to';
@@ -37,7 +48,11 @@ export function createApp(
   app.use('/api/demo/cases', createDemoCasesRouter());
 
   const store = createCaseStore(db, options.caseInbox ?? DEFAULT_CASE_INBOX);
-  app.use('/api/cases', requireUser(db, now), createCasesRouter(store, now));
+  const upload: UploadDeps = {
+    readAlert: options.readAlert ?? ((file, at) => extractAlert(file, undefined, at)),
+    evidence: createEvidenceFolder(options.evidenceDir ?? './data/evidence'),
+  };
+  app.use('/api/cases', requireUser(db, now), createCasesRouter(store, now, upload));
   app.use('/api/drafts', requireUser(db, now), createDraftsRouter(store, now));
 
   app.use(handleError);

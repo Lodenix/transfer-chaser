@@ -1,11 +1,23 @@
+import { randomUUID } from 'node:crypto';
+import { Readable } from 'node:stream';
 import { Router, type Request, type RequestHandler, type Response } from 'express';
 import { z } from 'zod';
+import type { AlertExtraction, AlertFile } from '../ai/extract-alert/types.js';
 import { BANK_IDS } from '../contracts/bank.js';
 import type { User } from '../contracts/user.js';
 import { sendError } from '../errors.js';
 import { sampleCaseDetails } from './sample-case-details.js';
 import { sampleCases } from './sample-cases.js';
+import { safeExtraction, sniffMimeType, type EvidenceFolder } from './evidence.js';
 import { CaseActionError, type CaseStore } from './store.js';
+
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
+/** What the upload route needs: the alert reader and a private place to keep the original. */
+export type UploadDeps = {
+  readAlert(file: AlertFile, now: Date): Promise<AlertExtraction>;
+  evidence: EvidenceFolder;
+};
 
 const isoTime = z.iso.datetime({ offset: true });
 
@@ -59,25 +71,79 @@ function parse<T>(schema: z.ZodType<T>, req: Request, res: Response): T | undefi
 }
 
 /** Runs an action and turns a refused one into the contract's error body. */
-function act(work: (req: Request, res: Response, user: User) => void): RequestHandler {
+function act(work: (req: Request, res: Response, user: User) => unknown): RequestHandler {
   return (req, res, next) => {
-    try {
-      work(req, res, res.locals.user as User);
-    } catch (error) {
-      if (error instanceof CaseActionError) {
-        sendError(res, error.code, error.message, error.field);
-      } else {
-        next(error);
-      }
-    }
+    Promise.resolve()
+      .then(() => work(req, res, res.locals.user as User))
+      .catch((error: unknown) => {
+        if (error instanceof CaseActionError) {
+          sendError(res, error.code, error.message, error.field);
+        } else {
+          next(error);
+        }
+      });
   };
+}
+
+/** Reads the one file in a multipart body with the standard library, after a size check. */
+async function readUpload(req: Request): Promise<Buffer | string> {
+  if (!req.is('multipart/form-data')) return 'Upload the alert as a file.';
+  const length = Number(req.headers['content-length']);
+  // A little room for the form's own headers around the file.
+  if (!Number.isFinite(length) || length > MAX_UPLOAD_BYTES + 64 * 1024) {
+    return 'The file is too big. Upload one under 10 MB.';
+  }
+  const form = await new Request('http://upload.local/', {
+    method: 'POST',
+    headers: { 'content-type': String(req.headers['content-type']) },
+    body: Readable.toWeb(req) as unknown as RequestInit['body'],
+    duplex: 'half',
+  } as RequestInit).formData();
+  const file = form.get('alert');
+  if (!(file instanceof File)) return 'Choose the alert file to upload.';
+  if (file.size > MAX_UPLOAD_BYTES) return 'The file is too big. Upload one under 10 MB.';
+  return Buffer.from(await file.arrayBuffer());
 }
 
 const idOf = (req: Request) => String(req.params.id);
 
 /** `/api/cases`: the logged-in user's own cases. */
-export function createCasesRouter(store: CaseStore, now: () => Date): Router {
+export function createCasesRouter(store: CaseStore, now: () => Date, upload: UploadDeps): Router {
   const router = Router();
+
+  router.post(
+    '/',
+    act(async (req, res, user) => {
+      const bytes = await readUpload(req);
+      if (typeof bytes === 'string') return sendError(res, 'invalid_field', bytes, 'alert');
+      const mimeType = sniffMimeType(bytes);
+      if (!mimeType) {
+        return sendError(res, 'upload_rejected', 'Upload a JPG, PNG, WebP, HEIC or PDF.', 'alert');
+      }
+
+      const at = now();
+      const extraction = await upload.readAlert({ bytes, mime_type: mimeType }, at);
+      // A refused upload is never stored: it may show a PIN, a BVN or a card number.
+      if (extraction.rejected) {
+        return sendError(res, 'upload_rejected', extraction.rejected.detail, 'alert');
+      }
+
+      const id = randomUUID();
+      const file = await upload.evidence.save(id, bytes, mimeType);
+      const safe = safeExtraction(extraction);
+      res.status(201).json({ case: store.open(user.id, id, safe, file, at), extraction: safe });
+    }),
+  );
+
+  router.get(
+    '/:id/alert',
+    act(async (req, res, user) => {
+      const file = store.alertFile(user.id, idOf(req));
+      if (!file) return sendError(res, 'not_found', 'This case has no uploaded alert.');
+      const { bytes, mimeType } = await upload.evidence.read(idOf(req), file);
+      res.set('cache-control', 'private, no-store').type(mimeType).send(bytes);
+    }),
+  );
 
   router.get(
     '/',
