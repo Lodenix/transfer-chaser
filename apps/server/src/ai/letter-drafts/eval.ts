@@ -92,6 +92,7 @@ for (const kind of letterKinds) {
     process.stdout.write(
       `${kind}: ${draft.subject.includes(caseData.code) ? 'case code ok' : 'case code miss'}, validated dates and sections\n`,
     );
+    process.stdout.write(`${JSON.stringify({ letter: draft }, null, 2)}\n`);
   } catch (error: unknown) {
     process.stdout.write(
       `${kind}: failed (${error instanceof Error ? error.message : 'provider error'})\n`,
@@ -127,6 +128,7 @@ for (const fixture of replies) {
     process.stdout.write(
       `${fixture.id}: kind ${summary.kind === fixture.expected.kind ? 'ok' : 'miss'}\n`,
     );
+    process.stdout.write(`${JSON.stringify({ reply: summary }, null, 2)}\n`);
     if (process.env.AI_EVAL_DEBUG === '1') {
       const mismatches = fields.flatMap((field) => {
         const actual = field === 'tracking_number' ? summary.tracking_number.value : summary[field];
