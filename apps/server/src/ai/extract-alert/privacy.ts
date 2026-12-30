@@ -34,7 +34,11 @@ export function redactEvaluationValue(
   return value;
 }
 
-export function redactEvaluationQuote(fieldName: string, quote: string | null, value: unknown): string | null {
+export function redactEvaluationQuote(
+  fieldName: string,
+  quote: string | null,
+  value: unknown,
+): string | null {
   if (
     fieldName === 'reference' &&
     typeof quote === 'string' &&

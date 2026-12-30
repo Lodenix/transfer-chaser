@@ -2,8 +2,20 @@ import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { z } from 'zod';
 import { ConnectorRequestError } from '../../connectors.js';
+import { GeminiClient, type GeminiInput, type GeminiJsonClient } from '../client.js';
 import { extractAlert } from './index.js';
 import type { AlertExtraction } from './types.js';
+
+class RecordingClient implements GeminiJsonClient {
+  lastResponse: unknown;
+
+  constructor(private readonly client: GeminiJsonClient) {}
+
+  async generateJson(input: GeminiInput): Promise<unknown> {
+    this.lastResponse = await this.client.generateJson(input);
+    return this.lastResponse;
+  }
+}
 
 const fixtureSchema = z.array(
   z.object({
@@ -25,6 +37,10 @@ const fixtures = fixtureSchema.parse(
     await readFile(new URL('./fixtures/receipts.json', import.meta.url), 'utf8'),
   ) as unknown,
 );
+const fixturesToRun = process.env.AI_EVAL_FIXTURE_ID
+  ? fixtures.filter((fixture) => fixture.id === process.env.AI_EVAL_FIXTURE_ID)
+  : fixtures;
+if (fixturesToRun.length === 0) throw new Error('AI_EVAL_FIXTURE_ID did not match a fixture.');
 
 const fields = [
   'amount_kobo',
@@ -46,7 +62,7 @@ let nonNullQuoteCount = 0;
 let invalidQuoteCount = 0;
 let failedCases = 0;
 
-for (const fixture of fixtures) {
+for (const fixture of fixturesToRun) {
   const textLines = [
     'TRANSFER RECEIPT',
     `Amount: ${fixture.amount_text}`,
@@ -60,9 +76,10 @@ for (const fixture of fixtures) {
     `<svg width="1200" height="500" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="white"/><g font-family="Arial" font-size="36" fill="#111">${textLines.map((line, index) => `<text x="55" y="${65 + index * 58}">${line}</text>`).join('')}</g></svg>`,
   );
   const bytes = await sharp(svg).png().toBuffer();
+  const client = new RecordingClient(new GeminiClient());
   let extraction: AlertExtraction;
   try {
-    extraction = await extractAlert({ bytes, mime_type: 'image/png' });
+    extraction = await extractAlert({ bytes, mime_type: 'image/png' }, client);
   } catch (error: unknown) {
     const status =
       error instanceof ConnectorRequestError ? `HTTP ${error.status}` : 'provider error';
@@ -97,10 +114,30 @@ for (const fixture of fixtures) {
     failedCases += 1;
   }
   process.stdout.write(
-    `${fixture.id}: amount ${extraction.fields.amount_kobo.value === expected.amount_kobo ? 'ok' : `miss (${String(extraction.fields.amount_kobo.value)} != ${expected.amount_kobo})`}, reference ${extraction.fields.reference.value === expected.reference ? 'ok' : 'miss'}\n`,
+    `${fixture.id}: amount ${extraction.fields.amount_kobo.value === expected.amount_kobo ? 'ok' : `miss (${String(extraction.fields.amount_kobo.value)} != ${expected.amount_kobo}; quote=${JSON.stringify(extraction.fields.amount_kobo.quote)}; confidence=${extraction.fields.amount_kobo.confidence})`}, reference ${extraction.fields.reference.value === expected.reference ? 'ok' : 'miss'}\n`,
   );
+  if (
+    process.env.AI_EVAL_DEBUG === '1' &&
+    extraction.fields.amount_kobo.value !== expected.amount_kobo
+  ) {
+    const rawAmount = z
+      .object({
+        fields: z.object({
+          amount_kobo: z.object({
+            value: z.unknown(),
+            confidence: z.number(),
+            quote: z.string().nullable(),
+          }),
+        }),
+      })
+      .safeParse(client.lastResponse);
+    process.stdout.write(
+      `${fixture.id}: raw amount ${rawAmount.success ? JSON.stringify(rawAmount.data.fields.amount_kobo) : 'invalid model field'}\n`,
+    );
+  }
 }
 
-for (const field of fields) process.stdout.write(`${field}: ${scores[field]}/${fixtures.length}\n`);
+for (const field of fields)
+  process.stdout.write(`${field}: ${scores[field]}/${fixturesToRun.length}\n`);
 process.stdout.write(`evidence quotes in source_text: ${quoteCount}/${nonNullQuoteCount}\n`);
 if (failedCases > 0 || invalidQuoteCount > 0) process.exitCode = 1;

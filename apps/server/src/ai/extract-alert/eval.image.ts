@@ -4,11 +4,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { z } from 'zod';
 import { extractAlert } from './index.js';
-import {
-  redactEvaluationQuote,
-  redactEvaluationText,
-  redactEvaluationValue,
-} from './privacy.js';
+import { redactEvaluationQuote, redactEvaluationText, redactEvaluationValue } from './privacy.js';
 import type { AlertFile } from './types.js';
 
 const imagePathSchema = z.string().trim().min(1);

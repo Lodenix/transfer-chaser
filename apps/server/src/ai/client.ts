@@ -64,7 +64,9 @@ export class GeminiClient implements GeminiJsonClient {
         const retryable =
           error instanceof ConnectorRequestError &&
           [429, 500, 502, 503, 504].includes(error.status);
-        if (!retryable || attempt === 2) throw error;
+        const retryForbiddenOnce =
+          error instanceof ConnectorRequestError && error.status === 403 && attempt === 0;
+        if ((!retryable && !retryForbiddenOnce) || attempt === 2) throw error;
         await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** attempt));
       }
     }

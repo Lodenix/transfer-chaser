@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  redactEvaluationQuote,
-  redactEvaluationText,
-  redactEvaluationValue,
-} from './privacy.js';
+import { redactEvaluationQuote, redactEvaluationText, redactEvaluationValue } from './privacy.js';
 
 describe('image evaluation redaction', () => {
   it('redacts names in app/recipient/sender detail lines and long numbers', () => {

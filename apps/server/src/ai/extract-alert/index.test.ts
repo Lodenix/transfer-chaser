@@ -77,13 +77,29 @@ describe('AlertReader', () => {
     expect(result.fields.reference).toEqual({ value: null, confidence: 0, quote: null });
   });
 
-  it('converts the quoted naira amount to kobo when Gemini miscalculates it', async () => {
+  it('keeps the model amount and confidence when its own quote agrees', async () => {
+    const sourceText = 'Fee: NGN 10.00\nAmount: NGN 20,000.00';
+    const extraction = validExtraction(sourceText);
+    extraction.fields.amount_kobo = {
+      value: 2_000_000,
+      confidence: 0.95,
+      quote: 'NGN 20,000.00',
+    };
+    const result = await extractAlert(file, new FakeClient(extraction), now);
+
+    expect(result.fields.amount_kobo).toEqual({
+      value: 2_000_000,
+      confidence: 0.95,
+      quote: 'NGN 20,000.00',
+    });
+  });
+
+  it('clears the amount when its quoted value disagrees with the model amount', async () => {
     const extraction = validExtraction();
     extraction.fields.amount_kobo.value = 1_000_000_000;
     const result = await extractAlert(file, new FakeClient(extraction), now);
 
-    expect(result.fields.amount_kobo.value).toBe(2_500_000);
-    expect(result.fields.amount_kobo.quote).toBe('NGN 25,000.00');
+    expect(result.fields.amount_kobo).toEqual({ value: null, confidence: 0, quote: null });
   });
 
   it('derives transfer type from the quoted sending and receiving banks', async () => {
@@ -151,6 +167,17 @@ describe('AlertReader', () => {
     expect(result.rejected?.reason).toBe('sensitive_data');
   });
 
+  it.each(['Transaction ID', 'Reference No', 'Session ID'])(
+    'does not reject a Luhn-valid numeric %s as a card number',
+    async (label) => {
+      const sourceText = `${label}: 4111111111111111`;
+      const result = await extractAlert(file, new FakeClient(validExtraction(sourceText)), now);
+
+      expect(result.rejected).toBeNull();
+      expect(result.fields.reference.value).toBe('4111111111111111');
+    },
+  );
+
   it.each(['BVN: 12345678901', 'Password: private-test-value', 'One-time code: 123456'])(
     'rejects an upload that shows a protected credential',
     async (credential) => {
@@ -189,6 +216,33 @@ describe('AlertReader', () => {
     expect(result.rejected?.reason).toBe('not_a_transfer');
   });
 
+  it('ignores a prose mention of reference when checking for multiple transfers', async () => {
+    const sourceText =
+      'Reference: ABC123XYZ\nQuote this reference when you contact support.\nAmount: NGN 25,000.00';
+    const result = await extractAlert(file, new FakeClient(validExtraction(sourceText)), now);
+
+    expect(result.rejected).toBeNull();
+    expect(result.fields.reference.value).toBe('ABC123XYZ');
+  });
+
+  it('reads a reference label with an optional number word', async () => {
+    const sourceText = 'Reference No: ABC123XYZ';
+    const result = await extractAlert(file, new FakeClient(validExtraction(sourceText)), now);
+
+    expect(result.fields.reference).toEqual({
+      value: 'ABC123XYZ',
+      confidence: 0.9,
+      quote: 'Reference No: ABC123XYZ',
+    });
+  });
+
+  it('does not accept a reference label without a digit in its value', async () => {
+    const sourceText = 'Reference No: ABCXYZ';
+    const result = await extractAlert(file, new FakeClient(validExtraction(sourceText)), now);
+
+    expect(result.fields.reference).toEqual({ value: null, confidence: 0, quote: null });
+  });
+
   it('accepts one transaction id and one session id for the same transfer', async () => {
     const sourceText = 'Transaction ID: TX12345\nSession ID: SESSION67890';
     const result = await extractAlert(file, new FakeClient(validExtraction(sourceText)), now);
@@ -223,7 +277,13 @@ describe('AlertReader', () => {
   it('reads a day-first date and an OCR-read naira symbol', async () => {
     const sourceText =
       'N6,400.00\nPaid on: 23 Dec. 2026 | 02:47 PM\nIn Words: Six Thousand Four Hundred Naira Only.';
-    const result = await extractAlert(file, new FakeClient(validExtraction(sourceText)), now);
+    const extraction = validExtraction(sourceText);
+    extraction.fields.amount_kobo = {
+      value: 640_000,
+      confidence: 0.98,
+      quote: 'N6,400.00',
+    };
+    const result = await extractAlert(file, new FakeClient(extraction), now);
 
     expect(result.fields.amount_kobo).toEqual({
       value: 640_000,
@@ -289,6 +349,15 @@ describe('AlertReader', () => {
     expect(imageClient.input?.mimeType).toBe('image/jpeg');
     const resized = await sharp(Buffer.from(imageClient.input?.data ?? '', 'base64')).metadata();
     expect(resized.width).toBe(1600);
+  });
+
+  it('sends HEIC files to Gemini without passing them through sharp', async () => {
+    const bytes = Buffer.from('synthetic heic bytes');
+    const client = new FakeClient(validExtraction());
+    await new AlertReader(client).extractAlert({ bytes, mime_type: 'image/heic' }, now);
+
+    expect(client.input?.mimeType).toBe('image/heic');
+    expect(client.input?.data).toBe(bytes.toString('base64'));
   });
 
   it('returns unreadable for malformed model output', async () => {
