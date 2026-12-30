@@ -5,11 +5,15 @@
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
     "start": "node dist/index.js",
+    "eval:ai": "tsx --env-file-if-exists=../../.env src/ai/extract-alert/eval.ts",
+    "eval:ai:image": "tsx --env-file-if-exists=../../.env src/ai/extract-alert/eval.image.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc --project tsconfig.build.json"
   },
   "dependencies": {
     "express": "^5.3.0",
+    "pdf-lib": "^1.17.1",
+    "sharp": "^0.35.6",
     "svix": "^2.12.0",
     "zod": "^4.6.7"
   },

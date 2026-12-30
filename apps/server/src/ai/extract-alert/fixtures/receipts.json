@@ -1,0 +1,122 @@
+[
+  {
+    "id": "receipt-01",
+    "amount_kobo": 2500000,
+    "amount_text": "NGN 25,000.00",
+    "reference": "CHS-20261230-001",
+    "transfer_time": "2026-12-29T10:15:00Z",
+    "sending_bank": "gtbank",
+    "sending_bank_text": "GTBank",
+    "receiving_bank": "opay",
+    "receiving_bank_text": "OPay",
+    "recipient_last4": "1042"
+  },
+  {
+    "id": "receipt-02",
+    "amount_kobo": 975000,
+    "amount_text": "NGN 9,750.00",
+    "reference": "CHS-20261230-002",
+    "transfer_time": "2026-12-28T14:02:00Z",
+    "sending_bank": "access",
+    "sending_bank_text": "Access Bank",
+    "receiving_bank": "kuda",
+    "receiving_bank_text": "Kuda",
+    "recipient_last4": "2086"
+  },
+  {
+    "id": "receipt-03",
+    "amount_kobo": 10000000,
+    "amount_text": "NGN 100,000.00",
+    "reference": "CHS-20261230-003",
+    "transfer_time": "2026-12-27T08:45:00Z",
+    "sending_bank": "uba",
+    "sending_bank_text": "UBA",
+    "receiving_bank": "palmpay",
+    "receiving_bank_text": "PalmPay",
+    "recipient_last4": "3197"
+  },
+  {
+    "id": "receipt-04",
+    "amount_kobo": 1234567,
+    "amount_text": "NGN 12,345.67",
+    "reference": "CHS-20261230-004",
+    "transfer_time": "2026-12-26T17:31:00Z",
+    "sending_bank": "firstbank",
+    "sending_bank_text": "FirstBank",
+    "receiving_bank": "moniepoint",
+    "receiving_bank_text": "Moniepoint",
+    "recipient_last4": "4268"
+  },
+  {
+    "id": "receipt-05",
+    "amount_kobo": 500000,
+    "amount_text": "NGN 5,000.00",
+    "reference": "CHS-20261230-005",
+    "transfer_time": "2026-12-25T11:08:00Z",
+    "sending_bank": "zenith",
+    "sending_bank_text": "Zenith Bank",
+    "receiving_bank": "wema",
+    "receiving_bank_text": "Wema Bank",
+    "recipient_last4": "5379"
+  },
+  {
+    "id": "receipt-06",
+    "amount_kobo": 4500000,
+    "amount_text": "NGN 45,000.00",
+    "reference": "CHS-20261230-006",
+    "transfer_time": "2026-12-24T09:22:00Z",
+    "sending_bank": "fidelity",
+    "sending_bank_text": "Fidelity Bank",
+    "receiving_bank": "providus",
+    "receiving_bank_text": "Providus Bank",
+    "recipient_last4": "6480"
+  },
+  {
+    "id": "receipt-07",
+    "amount_kobo": 350000,
+    "amount_text": "NGN 3,500.00",
+    "reference": "CHS-20261230-007",
+    "transfer_time": "2026-12-23T19:05:00Z",
+    "sending_bank": "fcmb",
+    "sending_bank_text": "FCMB",
+    "receiving_bank": "sterling",
+    "receiving_bank_text": "Sterling Bank",
+    "recipient_last4": "7591"
+  },
+  {
+    "id": "receipt-08",
+    "amount_kobo": 8750000,
+    "amount_text": "NGN 87,500.00",
+    "reference": "CHS-20261230-008",
+    "transfer_time": "2026-12-22T13:40:00Z",
+    "sending_bank": "union",
+    "sending_bank_text": "Union Bank",
+    "receiving_bank": "opay",
+    "receiving_bank_text": "OPay",
+    "recipient_last4": "8602"
+  },
+  {
+    "id": "receipt-09",
+    "amount_kobo": 2200000,
+    "amount_text": "NGN 22,000.00",
+    "reference": "CHS-20261230-009",
+    "transfer_time": "2026-12-21T07:58:00Z",
+    "sending_bank": "gtbank",
+    "sending_bank_text": "GTBank",
+    "receiving_bank": "access",
+    "receiving_bank_text": "Access Bank",
+    "recipient_last4": "9713"
+  },
+  {
+    "id": "receipt-10",
+    "amount_kobo": 1625000,
+    "amount_text": "NGN 16,250.00",
+    "reference": "CHS-20261230-010",
+    "transfer_time": "2026-12-20T16:19:00Z",
+    "sending_bank": "kuda",
+    "sending_bank_text": "Kuda",
+    "receiving_bank": "zenith",
+    "receiving_bank_text": "Zenith Bank",
+    "recipient_last4": "0824"
+  }
+]

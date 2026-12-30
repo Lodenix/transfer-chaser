@@ -17,6 +17,8 @@
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces",
     "test": "vitest run",
+    "eval:ai": "pnpm --filter @chaser/server eval:ai",
+    "eval:ai:image": "pnpm --filter @chaser/server eval:ai:image",
     "build": "npm run build --workspaces"
   },
   "devDependencies": {
