@@ -72,7 +72,7 @@ When a gateway address is set, it wins and no key is sent.
 
    The answer has a `secret` starting with `whsec_`. Put it in `.env` as `AGENTMAIL_WEBHOOK_SECRET` without printing it; it is the one secret the Sprite holds, because the server needs it to check signatures. Never paste it anywhere else. The server turns the webhook on only when this secret is set.
 
-7. **Add the daily check**: a Sprites Automation at 07:00 Lagos time, once `npm run tick` is on the Sprite. **check**
+7. **Add the daily check**: a Sprites Automation at 07:00 Lagos time, once `npm run tick` is on the Sprite. Done Dec 30 (`--after sleep_if_woken`); the first run was Dec 31 at 07:00 Lagos time.
 
    ```bash
    fly sprites automations create -o personal chaser daily-tick \
@@ -89,3 +89,5 @@ When a gateway address is set, it wins and no key is sent.
 ```bash
 cd ~/transfer-chaser && git pull && npm ci && npm run build && sprite-env services restart http
 ```
+
+`npm run build` builds both apps. The server serves the web app from `apps/web/dist` at the Sprite URL, next to `/api`. If that folder is missing, it logs a line and serves only the API.

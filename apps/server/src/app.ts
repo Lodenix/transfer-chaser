@@ -11,6 +11,7 @@ import {
 } from './cases/routes.js';
 import { createCaseStore } from './cases/store.js';
 import { handleError } from './errors.js';
+import { createWebRouter } from './web.js';
 
 export type AppOptions = {
   /** `POST /webhook/agentmail`. Left out when the webhook secret is not set. */
@@ -21,6 +22,8 @@ export type AppOptions = {
   evidenceDir?: string;
   /** The alert reader. Defaults to Gemini through the connector; tests pass a fake. */
   readAlert?: UploadDeps['readAlert'];
+  /** The built web app (`apps/web/dist`). Left out in tests and when it has not been built. */
+  webDir?: string;
 };
 
 const DEFAULT_CASE_INBOX = 'lodenix-chaser@agentmail.to';
@@ -54,6 +57,9 @@ export function createApp(
   };
   app.use('/api/cases', requireUser(db, now), createCasesRouter(store, now, upload));
   app.use('/api/drafts', requireUser(db, now), createDraftsRouter(store, now));
+
+  // After every API route, so an unknown `/api/...` path still answers 404 as JSON.
+  if (options.webDir) app.use(createWebRouter(options.webDir));
 
   app.use(handleError);
 
