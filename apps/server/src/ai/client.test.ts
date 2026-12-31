@@ -21,12 +21,54 @@ describe('GeminiClient', () => {
     await expect(
       client.generateJson({
         prompt: 'test',
-        mimeType: 'image/jpeg',
-        data: 'ZmFrZQ==',
         responseSchema: { type: 'OBJECT' },
       }),
     ).resolves.toEqual({ ok: true });
     expect(attempts).toBe(2);
+  });
+
+  it('sends text-only Gemini requests without an inline file part', async () => {
+    let requestBody: unknown;
+    const connector: ConnectorClient = {
+      via: 'direct',
+      async json(_path, init) {
+        requestBody = JSON.parse(String(init?.body)) as unknown;
+        return { candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }] };
+      },
+      async raw() {
+        throw new Error('raw is not used in this test');
+      },
+    };
+    const client = new GeminiClient(connector, 'gemini-test');
+
+    await client.generateJson({ prompt: 'summarise this', responseSchema: { type: 'OBJECT' } });
+
+    expect(JSON.stringify(requestBody)).not.toContain('inlineData');
+    expect(JSON.stringify(requestBody)).toContain('summarise this');
+  });
+
+  it('keeps an inline file part for receipt extraction requests', async () => {
+    let requestBody: unknown;
+    const connector: ConnectorClient = {
+      via: 'direct',
+      async json(_path, init) {
+        requestBody = JSON.parse(String(init?.body)) as unknown;
+        return { candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }] };
+      },
+      async raw() {
+        throw new Error('raw is not used in this test');
+      },
+    };
+    const client = new GeminiClient(connector, 'gemini-test');
+
+    await client.generateJson({
+      prompt: 'read this receipt',
+      file: { mimeType: 'image/jpeg', data: 'ZmFrZQ==' },
+      responseSchema: { type: 'OBJECT' },
+    });
+
+    expect(JSON.stringify(requestBody)).toContain('inlineData');
+    expect(JSON.stringify(requestBody)).toContain('image/jpeg');
   });
 
   it('retries a free-tier 403 once', async () => {
@@ -47,8 +89,6 @@ describe('GeminiClient', () => {
     await expect(
       client.generateJson({
         prompt: 'test',
-        mimeType: 'image/jpeg',
-        data: 'ZmFrZQ==',
         responseSchema: { type: 'OBJECT' },
       }),
     ).resolves.toEqual({ ok: true });
@@ -72,8 +112,6 @@ describe('GeminiClient', () => {
     await expect(
       client.generateJson({
         prompt: 'test',
-        mimeType: 'image/jpeg',
-        data: 'ZmFrZQ==',
         responseSchema: { type: 'OBJECT' },
       }),
     ).rejects.toMatchObject({ status: 403 });

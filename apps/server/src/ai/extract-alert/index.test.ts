@@ -334,7 +334,7 @@ describe('AlertReader', () => {
       { bytes: pdfBytes, mime_type: 'application/pdf' },
       now,
     );
-    expect(pdfClient.input?.mimeType).toBe('application/pdf');
+    expect(pdfClient.input?.file?.mimeType).toBe('application/pdf');
 
     const imageBytes = await sharp({
       create: { width: 2200, height: 1000, channels: 3, background: '#ffffff' },
@@ -346,8 +346,10 @@ describe('AlertReader', () => {
       { bytes: imageBytes, mime_type: 'image/png' },
       now,
     );
-    expect(imageClient.input?.mimeType).toBe('image/jpeg');
-    const resized = await sharp(Buffer.from(imageClient.input?.data ?? '', 'base64')).metadata();
+    expect(imageClient.input?.file?.mimeType).toBe('image/jpeg');
+    const resized = await sharp(
+      Buffer.from(imageClient.input?.file?.data ?? '', 'base64'),
+    ).metadata();
     expect(resized.width).toBe(1600);
   });
 
@@ -356,8 +358,8 @@ describe('AlertReader', () => {
     const client = new FakeClient(validExtraction());
     await new AlertReader(client).extractAlert({ bytes, mime_type: 'image/heic' }, now);
 
-    expect(client.input?.mimeType).toBe('image/heic');
-    expect(client.input?.data).toBe(bytes.toString('base64'));
+    expect(client.input?.file?.mimeType).toBe('image/heic');
+    expect(client.input?.file?.data).toBe(bytes.toString('base64'));
   });
 
   it('returns unreadable for malformed model output', async () => {

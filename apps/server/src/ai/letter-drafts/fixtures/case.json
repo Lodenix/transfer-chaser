@@ -1,0 +1,28 @@
+{
+  "id": "case-sample-01",
+  "code": "CH-0042",
+  "owner_id": "user-sample-01",
+  "status": "cbn_ready",
+  "transfer_type": "interbank",
+  "amount_kobo": 1250000,
+  "currency": "NGN",
+  "transfer_time": "2026-12-01T08:30:00.000Z",
+  "sending_bank": "gtbank",
+  "receiving_bank": "opay",
+  "reference": "SAMPLE-REF-4201",
+  "recipient_last4": "4242",
+  "tracking_number": "BANK-TRACK-42",
+  "next_deadline_at": null,
+  "next_deadline_rule": null,
+  "box_folder_id": null,
+  "opened_at": "2026-12-01T08:35:00.000Z",
+  "closed_at": null,
+  "closed_reason": null,
+  "events": [
+    { "type": "complaint_sent", "at": "2026-12-01T09:00:00.000Z" },
+    { "type": "tracking_number_recorded", "at": "2026-12-02T11:00:00.000Z" },
+    { "type": "bank_reply_received", "at": "2026-12-07T12:00:00.000Z" },
+    { "type": "second_review_requested", "at": "2026-12-08T10:00:00.000Z" },
+    { "type": "bank_reply_received", "at": "2026-12-10T15:00:00.000Z" }
+  ]
+}
