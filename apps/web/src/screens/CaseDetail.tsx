@@ -10,10 +10,16 @@ import {
   maskAccount,
 } from '../format';
 import { Card, Loading, Notice, StatusBadge } from '../ui';
+import { CaseActions } from './CaseActions';
+import { Letters } from './Letters';
+import { ReviewDetails } from './ReviewDetails';
 
 export function CaseDetail({ id, now }: { id: string; now: Date }) {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Bumped after every action, so the page shows what the server saved.
+  const [version, setVersion] = useState(0);
+  const reload = () => setVersion((v) => v + 1);
 
   useEffect(() => {
     api
@@ -22,7 +28,7 @@ export function CaseDetail({ id, now }: { id: string; now: Date }) {
       .catch((caught: unknown) =>
         setError(caught instanceof ApiRequestError ? caught.message : 'Could not load this case.'),
       );
-  }, [id]);
+  }, [id, version]);
 
   if (error) return <Notice>{error}</Notice>;
   if (!detail) return <Loading what="the case" />;
@@ -33,7 +39,7 @@ export function CaseDetail({ id, now }: { id: string; now: Date }) {
     ['From', bankName(c.sending_bank)],
     ['To', `${bankName(c.receiving_bank)}, ${maskAccount(c.recipient_last4)}`],
     ['Sent', formatDateTime(c.transfer_time)],
-    ['Reference', c.reference],
+    ['Reference', c.reference ?? 'Not read yet'],
     ['Bank tracking number', c.tracking_number ?? 'Not given yet'],
   ];
   const events = [...detail.events].sort((a, b) => b.at.localeCompare(a.at));
@@ -67,6 +73,14 @@ export function CaseDetail({ id, now }: { id: string; now: Date }) {
         </Card>
       )}
 
+      {c.status === 'needs_review' ? (
+        <ReviewDetails key={version} detail={detail} onSaved={reload} />
+      ) : (
+        <CaseActions key={`${c.status}-${version}`} c={c} now={now} onDone={reload} />
+      )}
+
+      <Letters drafts={detail.drafts} onChanged={reload} />
+
       <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
         <Card className="p-5">
           <h2 className="mb-4 font-medium">Transfer</h2>
@@ -99,28 +113,6 @@ export function CaseDetail({ id, now }: { id: string; now: Date }) {
           )}
         </Card>
       </div>
-
-      {detail.drafts.length > 0 && (
-        <Card className="p-5">
-          <h2 className="mb-4 font-medium">Letters</h2>
-          <ul className="space-y-4">
-            {detail.drafts.map((draft) => (
-              <li key={draft.id} className="rounded-lg border border-line p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-medium">{draft.subject}</p>
-                  <span className="text-xs text-muted">
-                    {draft.approved_at
-                      ? `Approved ${formatDateTime(draft.approved_at)}`
-                      : 'Waiting for you'}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-muted">To {draft.to_address}</p>
-                <p className="mt-3 text-sm whitespace-pre-line text-ink/90">{draft.body}</p>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
     </div>
   );
 }

@@ -12,12 +12,27 @@ const naira = new Intl.NumberFormat('en-NG', {
 });
 
 /** 2000000 kobo → "₦20,000.00". Money is kept in whole kobo, never as a float. */
-export function formatMoney(kobo: number): string {
-  return naira.format(kobo / 100);
+export function formatMoney(kobo: number | null): string {
+  return kobo === null ? 'Not read yet' : naira.format(kobo / 100);
+}
+
+/** Lagos is UTC+1 all year (no daylight saving), so a form's local time converts exactly. */
+const LAGOS_OFFSET_MS = 60 * 60 * 1000;
+
+/** An ISO time as a `datetime-local` input value in Lagos time: "2026-12-30T08:05". */
+export function toLagosInput(iso: string | null): string {
+  if (!iso) return '';
+  return new Date(Date.parse(iso) + LAGOS_OFFSET_MS).toISOString().slice(0, 16);
+}
+
+/** A `datetime-local` value typed in Lagos time, as an ISO time in UTC. */
+export function fromLagosInput(value: string): string {
+  return new Date(`${value}:00+01:00`).toISOString();
 }
 
 /** "30 Dec 2026, 18:05" in Lagos time. */
-export function formatDateTime(iso: string): string {
+export function formatDateTime(iso: string | null): string {
+  if (!iso) return 'Not read yet';
   return new Intl.DateTimeFormat('en-GB', {
     timeZone: LAGOS,
     day: 'numeric',
@@ -78,9 +93,14 @@ const BANK_NAMES: Record<BankId, string> = {
   zenith: 'Zenith Bank',
 };
 
-export function bankName(id: BankId): string {
-  return BANK_NAMES[id];
+export function bankName(id: BankId | null): string {
+  return id ? BANK_NAMES[id] : 'Not read yet';
 }
+
+/** The banks for a dropdown, by name. */
+export const BANK_OPTIONS = (Object.entries(BANK_NAMES) as [BankId, string][]).sort((a, b) =>
+  a[1].localeCompare(b[1]),
+);
 
 export type Tone = 'neutral' | 'active' | 'warn' | 'done';
 
@@ -98,5 +118,19 @@ export const ACTOR: Record<EventActor, string> = {
   user: 'You',
   agent: 'Chaser',
   bank: 'Bank',
-  system: 'Daily check',
+  system: 'Deadline rules',
 };
+
+/** "20,000.50" → 2000050 kobo, without floats. Null when it is not an amount. */
+export function parseNaira(text: string): number | null {
+  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(text.replace(/[₦,\s]/g, ''));
+  if (!match) return null;
+  const kobo = Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
+  return kobo > 0 && Number.isSafeInteger(kobo) ? kobo : null;
+}
+
+/** 2000050 kobo → "20000.50", for an input box. */
+export function nairaInput(kobo: number | null): string {
+  if (kobo === null) return '';
+  return `${Math.floor(kobo / 100)}.${String(kobo % 100).padStart(2, '0')}`;
+}

@@ -54,3 +54,58 @@ export function Loading({ what }: { what: string }) {
     </p>
   );
 }
+
+const BUTTON = {
+  primary: 'bg-accent text-black hover:bg-accent/90',
+  secondary: 'border border-line text-ink hover:bg-white/[0.04]',
+  danger: 'border border-danger/40 text-danger hover:bg-danger/10',
+};
+
+export function Button({
+  children,
+  kind = 'primary',
+  busy = false,
+  type = 'button',
+  onClick,
+  disabled,
+}: {
+  children: ReactNode;
+  kind?: keyof typeof BUTTON;
+  busy?: boolean;
+  type?: 'button' | 'submit';
+  onClick?: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={busy || disabled}
+      className={`rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-50 ${BUTTON[kind]}`}
+    >
+      {busy ? 'Working...' : children}
+    </button>
+  );
+}
+
+/** A labelled form control. Put the input, select or textarea inside. */
+export function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="text-sm text-muted">{label}</span>
+      {children}
+      {hint && <span className="block text-xs text-muted">{hint}</span>}
+    </label>
+  );
+}
+
+export const INPUT =
+  'w-full rounded-lg border border-line bg-page px-3 py-2 text-sm text-ink outline-none focus:border-accent/60';

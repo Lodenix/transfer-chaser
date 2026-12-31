@@ -20,10 +20,20 @@ export function CaseList({ now }: { now: Date }) {
   if (!cases) return <Loading what="your cases" />;
 
   const open = cases.filter((c) => c.status !== 'closed');
-  const stuck = open.reduce((sum, c) => sum + c.amount_kobo, 0);
+  // A case still being checked may not have its amount yet.
+  const stuck = open.reduce((sum, c) => sum + (c.amount_kobo ?? 0), 0);
 
   return (
     <div className="space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold">Your cases</h1>
+        <a
+          href="#/new"
+          className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-black hover:bg-accent/90"
+        >
+          Add a stuck transfer
+        </a>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Card className="p-5">
           <p className="text-sm text-muted">Money stuck</p>
