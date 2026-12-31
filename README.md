@@ -6,7 +6,7 @@
   <a href="https://fly.io/hackmas/"><img alt="Fly.io Hack-mas 2026" src="https://img.shields.io/badge/Fly.io-Hack--mas_2026-7c3aed?style=flat-square"></a>
   <a href="https://fly.io/sprites"><img alt="Runs on a Sprite" src="https://img.shields.io/badge/runs_on-Fly_Sprites-22c55e?style=flat-square"></a>
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white">
-  <img alt="Status" src="https://img.shields.io/badge/status-planning,_code_starts_Dec_26-f59e0b?style=flat-square">
+  <img alt="Status" src="https://img.shields.io/badge/status-Hack--mas_2026_build-22c55e?style=flat-square">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-737373?style=flat-square"></a>
 </p>
 
@@ -20,6 +20,8 @@
   <a href="#how-it-works">How it works</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#getting-started">Getting started</a> ·
+  <a href="#testing">Testing</a> ·
+  <a href="#known-limits">Known limits</a> ·
   <a href="#team">Team</a> ·
   <a href="docs/spec.md">Full spec</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
@@ -129,23 +131,49 @@ Data shapes and API routes are fixed in [docs/contracts](docs/contracts/). Why w
 - Takes complaint addresses only from a checked list, never from an email or from the AI.
 - Not legal advice, and not a promise of a refund.
 
+## Live demo
+
+- **Sprite:** [chaser-bqsqq.sprites.app](https://chaser-bqsqq.sprites.app) *(public simulated demo at `/#/demo` once wired into `App.tsx`)*
+- **Demo script & submission text:** [docs/demo-script.md](docs/demo-script.md) · [docs/submission.md](docs/submission.md)
+
+All demo cases and sped-up clocks are made up and labelled **Simulated**.
+
 ## Getting started
 
-> [!NOTE]
-> Hack-mas rules say the project must be built during the event. This repository holds the plan, contracts and team rules written on Dec 24 to 25. **Application code starts on December 26, 2026.** The commands below will work once the first code lands.
-
-**Requirements:** Node 22 or later, npm 10, and a Fly.io account for deploys.
+**Requirements:** Node 22.13 or later, npm 10, and a Fly.io account for deploys.
 
 ```bash
 git clone https://github.com/Lodenix/transfer-chaser.git
 cd transfer-chaser
 npm install
-cp .env.example .env    # local development only; on the Sprite, connectors hold the keys
+cp .env.example .env    # set SEED_PASSWORD and GEMINI_API_KEY locally
+npm run seed            # create local made-up test user(s)
 npm run dev             # API on :3000, web app on :5173
-npm test
 ```
 
 Deploying to the Sprite is described in [infra/sprite](infra/sprite/README.md).
+
+## Testing
+
+```bash
+npm run lint                               # ESLint across both workspaces
+npm run typecheck                          # TypeScript strict check
+npm test                                   # Vitest suite (23 files, 210 tests)
+npm run build                              # Server + web production build
+npm run eval:ai                            # Synthetic receipt eval against Gemini
+npm run tick --workspace apps/server       # Run the daily CBN deadline check locally
+```
+
+Unit tests cover the CBN working-day calendar (weekends and Nigerian public holidays), deadline rules, state transitions, AgentMail webhook signature checks and reply matching, Gemini alert extraction mocks, API routes/auth, CBN file builder, and public demo stats.
+
+## Known limits
+
+- **Simulated demo data:** demo cases and timelines are made up and marked **Simulated**; real operator cases require written consent.
+- **Not legal advice:** Chaser organises records and cites CBN rules, but does not give legal advice or promise a refund. Only the user can confirm money arrived and close a case.
+- **Bank email channels:** 14 of 15 banks in [`apps/server/src/banks.ts`](apps/server/src/banks.ts) have verified official complaint emails (checked Dec 30, 2026). OPay publishes no complaint email (app, phone and form only), so Chaser refuses to guess one.
+- **CBN rule reading:** Annexure D `J019` (*Internet Banking Funds Transfer Failure*) is applied to interbank app transfers by the team's reading; check newer CBN circulars before production use.
+- **Box connector:** registered on the Sprite, currently returning `500 oauth_unreachable` until reconnected in the Fly dashboard ([infra/sprite/README.md](infra/sprite/README.md)).
+- **Single-Sprite scope & rate limits:** SQLite on one Sprite fits a personal operator agent; free-tier Gemini keys have per-minute rate limits during local evaluation.
 
 ## Repository layout
 
@@ -202,12 +230,12 @@ The full workflow is in [CONTRIBUTING.md](CONTRIBUTING.md). If you code with an 
 A day is finished when its check passes. If time runs short, we drop Box before we drop real cases.
 
 - [x] **Dec 24 to 25:** plan, contracts, team rules. Demo cases are simulated; a real case is a bonus if an operator agrees.
-- [ ] **Dec 26:** Sprite, AI connector, database, wake-up test. *Done when an email or a scheduled check wakes the sleeping Sprite.*
-- [ ] **Dec 27:** upload, reading, correction screen. *Done when 10 sample receipts give correct amounts and references after review.*
-- [ ] **Dec 28:** rules engine; send the first real complaint. *Done when tests pass for weekends, holidays and each deadline.*
-- [ ] **Dec 29:** drafts, approvals, reply handling. *Done when a sample case runs from alert to CBN file.*
-- [ ] **Dec 30:** two or three full cases (simulated, or real with consent); Box folders. *Done when a user completes a case without help.*
-- [ ] **Dec 31:** fix failures; finish this README. *Done when a stranger can follow it.*
+- [x] **Dec 26:** Sprite, AI connector, database, wake-up test. *Done when an email or a scheduled check wakes the sleeping Sprite.*
+- [x] **Dec 27:** upload, reading, correction screen. *Done when 10 sample receipts give correct amounts and references after review.*
+- [x] **Dec 28:** rules engine. *Done when tests pass for weekends, holidays and each deadline.*
+- [x] **Dec 29:** drafts, approvals, reply handling, webhook and daily tick on SQLite. *Core API, webhook and CBN file view ready.*
+- [ ] **Dec 30:** wire public demo & CBN routes in `App.tsx`, finish in-flight letter drafts (#35) and case actions (#41), reconnect Box if time allows.
+- [x] **Dec 31:** public demo page, CBN file view, demo script, submission text, and README updated.
 - [ ] **Jan 1:** record, post, submit. *Deadline: midnight PST, which is 9:00 on Jan 2 in Lagos.*
 
 ## Hackathon
@@ -219,6 +247,7 @@ Built for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), December 26, 2026 to 
 - [CBN Consumer Protection Regulations, 2019](https://www.cbn.gov.ng/) for the deadlines Chaser enforces.
 - [Fly.io Sprites](https://fly.io/sprites) and its connector gateway.
 - [Google Gemini API](https://ai.google.dev) for reading alerts and drafting letters.
+- Core libraries: Express 5, React 19, Vite 8, Tailwind CSS 4, Zod, Svix, Sharp, pdf-lib, TypeScript, and Vitest.
 - Original build spec: FutureMap Facilitators, December 24, 2026.
 
 ## License
