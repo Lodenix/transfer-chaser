@@ -325,6 +325,39 @@ describe('AlertReader', () => {
     });
   });
 
+  it.each([
+    ['29-Dec-2026 09:40', '2026-12-29T08:40:00.000Z'],
+    ['29/12/2026 09:40', '2026-12-29T08:40:00.000Z'],
+    ['29-12-2026 9:40 AM', '2026-12-29T08:40:00.000Z'],
+    ['2026-12-29 09:40:12', '2026-12-29T08:40:12.000Z'],
+  ])('reads a Lagos receipt time written as %s', async (quote, value) => {
+    const extraction = validExtraction(`Amount NGN 25,000.00\nReference: REF12345\nDate: ${quote}`);
+    extraction.fields.transfer_time = { value: null, confidence: 0, quote: null };
+    const result = await extractAlert(file, new FakeClient(extraction), now);
+
+    expect(result.fields.transfer_time).toEqual({ value, confidence: 0.9, quote });
+  });
+
+  it('reads numeric dates day first, as Nigerian banks write them', async () => {
+    const extraction = validExtraction(
+      'Amount NGN 25,000.00\nReference: REF12345\n03/12/2026 10:00',
+    );
+    extraction.fields.transfer_time = { value: null, confidence: 0, quote: null };
+    const result = await extractAlert(file, new FakeClient(extraction), now);
+
+    expect(result.fields.transfer_time.value).toBe('2026-12-03T09:00:00.000Z');
+  });
+
+  it('does not invent a date that does not exist', async () => {
+    const extraction = validExtraction(
+      'Amount NGN 25,000.00\nReference: REF12345\n31/11/2026 10:00',
+    );
+    extraction.fields.transfer_time = { value: null, confidence: 0, quote: null };
+    const result = await extractAlert(file, new FakeClient(extraction), now);
+
+    expect(result.fields.transfer_time).toEqual({ value: null, confidence: 0, quote: null });
+  });
+
   it('sends PDFs as PDF and converts/resizes images to JPEG', async () => {
     const pdf = await PDFDocument.create();
     pdf.addPage();
