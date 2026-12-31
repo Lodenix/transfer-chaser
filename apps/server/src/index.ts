@@ -1,4 +1,6 @@
+import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Router } from 'express';
 import { createApp } from './app.js';
 import { createConnectorClient } from './connectors.js';
@@ -26,11 +28,18 @@ if (secret && inboxId) {
   console.log('AgentMail webhook is off: set AGENTMAIL_WEBHOOK_SECRET and AGENTMAIL_INBOX_ID.');
 }
 
+// apps/server/dist/index.js -> apps/web/dist
+const webDir = fileURLToPath(new URL('../../web/dist', import.meta.url));
+if (!existsSync(join(webDir, 'index.html'))) {
+  console.log('The web app is not built, so only the API is served: run npm run build.');
+}
+
 createApp(db, () => new Date(), {
   agentMailWebhook,
   caseInbox: inboxId || undefined,
   // Next to the database, so the Sprite's disk keeps both.
   evidenceDir: join(dirname(databasePath), 'evidence'),
+  webDir: existsSync(join(webDir, 'index.html')) ? webDir : undefined,
 }).listen(port, (error) => {
   if (error) throw error;
   console.log(`Chaser server listening on port ${port}`);
