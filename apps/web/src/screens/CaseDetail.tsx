@@ -10,6 +10,7 @@ import {
   maskAccount,
 } from '../format';
 import { Card, Loading, Notice, StatusBadge } from '../ui';
+import { BankReply } from './BankReply';
 import { CaseActions } from './CaseActions';
 import { Letters } from './Letters';
 import { ReviewDetails } from './ReviewDetails';
@@ -72,6 +73,8 @@ export function CaseDetail({ id, now }: { id: string; now: Date }) {
           </p>
         </Card>
       )}
+
+      <BankReply events={detail.events} />
 
       {c.status === 'needs_review' ? (
         <ReviewDetails key={version} detail={detail} onSaved={reload} />
