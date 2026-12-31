@@ -275,19 +275,23 @@ function validAmounts(body: string, amountKobo: number): boolean {
   return true;
 }
 
+// Bank emails are full of these. A full stop after one does not end a sentence.
+const ABBREVIATION = /\b(Ref|No|Nos|Ltd|Plc|Mr|Mrs|Ms|Dr|Acct|Tel|Attn)\./gi;
+const PROTECTED_DOT = '\u0000';
+
+function sentences(summary: string): string[] {
+  const guarded = summary.replace(ABBREVIATION, `$1${PROTECTED_DOT}`);
+  return (guarded.match(/[^.!?]+[.!?]+(?=\s|$)|[^.!?]+$/g) ?? [])
+    .map((sentence) => sentence.replaceAll(PROTECTED_DOT, '.').replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+}
+
 function sentenceCount(summary: string): number {
-  return summary.split(/[.!?]+(?:\s|$)/).filter((sentence) => sentence.trim()).length;
+  return sentences(summary).length;
 }
 
 function firstTwoSentences(summary: string): string {
-  return (
-    summary
-      .match(/[^.!?]+[.!?]+|[^.!?]+$/g)
-      ?.slice(0, 2)
-      .join(' ')
-      .replace(/\s+/g, ' ')
-      .trim() ?? summary.trim()
-  );
+  return sentences(summary).slice(0, 2).join(' ') || summary.trim();
 }
 
 export class LetterAssistant {
@@ -394,11 +398,18 @@ Email text:\n${source}`;
       tracking.quote !== null &&
       source.includes(tracking.quote) &&
       tracking.quote.includes(tracking.value) &&
+      // Our own case code is in every subject; it is never the bank's tracking number.
+      !/^CH-\d{4,}$/i.test(tracking.value.trim()) &&
       hasTrackingLabelNearQuote(source, tracking.quote);
     return {
       ...reply,
       summary,
       tracking_number: validTracking ? tracking : emptyTrackingNumber(),
+      // Never suggest recording a tracking number the checks threw away.
+      suggested_next_step:
+        !validTracking && reply.suggested_next_step === 'record_tracking_number'
+          ? 'wait'
+          : reply.suggested_next_step,
     };
   }
 }
@@ -407,7 +418,7 @@ function hasTrackingLabelNearQuote(source: string, quote: string): boolean {
   const quoteStart = source.indexOf(quote);
   if (quoteStart < 0) return false;
   const context = source.slice(Math.max(0, quoteStart - 120), quoteStart + quote.length);
-  return /\btracking\s*(?:number|no\.?)?\b|\bbank\s+reference\b|\breference\s+(?:number|no\.?)\b/i.test(
+  return /\btracking\s*(?:number|no\.?)?\b|\bbank\s+reference\b|\b(?:reference|ref\.?)\s*(?:number|no\.?)|\b(?:complaint|ticket)\s*(?:id|number|no\.?)/i.test(
     context,
   );
 }

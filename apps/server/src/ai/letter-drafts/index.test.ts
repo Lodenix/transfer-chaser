@@ -237,6 +237,62 @@ describe('summariseReply', () => {
     expect(client.inputs).toHaveLength(2);
   });
 
+  it('does not count abbreviations such as Ref. No. as sentence ends', async () => {
+    const client = new FakeClient(
+      replyResponse({
+        summary: 'The bank logged the complaint as Ref. No. TRK-123. It is under review.',
+        tracking_number: { value: 'TRK-123', confidence: 0.9, quote: 'Ref. No. TRK-123' },
+      }),
+    );
+    const result = await new LetterAssistant(client).summariseReply(
+      email('Your complaint Ref. No. TRK-123 is under review.'),
+    );
+
+    expect(result.summary).toBe(
+      'The bank logged the complaint as Ref. No. TRK-123. It is under review.',
+    );
+    expect(client.inputs).toHaveLength(1);
+    expect(result.tracking_number.value).toBe('TRK-123');
+  });
+
+  it('accepts common bank labels for a tracking number', async () => {
+    for (const label of ['Ref. No.', 'Complaint ID:', 'Ticket number']) {
+      const client = new FakeClient(
+        replyResponse({
+          tracking_number: { value: 'TRK-77', confidence: 0.9, quote: `${label} TRK-77` },
+        }),
+      );
+      const result = await new LetterAssistant(client).summariseReply(
+        email(`We have logged it. ${label} TRK-77.`),
+      );
+
+      expect(result.tracking_number.value).toBe('TRK-77');
+    }
+  });
+
+  it('never takes our case code as the tracking number, even next to a label', async () => {
+    const client = new FakeClient(
+      replyResponse({
+        tracking_number: { value: 'CH-0042', confidence: 1, quote: 'Complaint ID: CH-0042' },
+      }),
+    );
+    const result = await new LetterAssistant(client).summariseReply(
+      email('Complaint ID: CH-0042 has been logged.'),
+    );
+
+    expect(result.tracking_number.value).toBeNull();
+  });
+
+  it('stops suggesting to record a tracking number it had to drop', async () => {
+    const client = new FakeClient(replyResponse());
+    const result = await new LetterAssistant(client).summariseReply(
+      email('We received your email.'),
+    );
+
+    expect(result.tracking_number.value).toBeNull();
+    expect(result.suggested_next_step).toBe('wait');
+  });
+
   it('rejects malformed model output', async () => {
     const client = new FakeClient({ kind: 'close_case', says_resolved: true });
 

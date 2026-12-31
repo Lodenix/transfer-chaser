@@ -256,35 +256,67 @@ function isIsoTime(value: unknown, now: Date): value is string {
   );
 }
 
-function receiptTimeFromSource(sourceText: string, now: Date): Field<string> | null {
-  const match =
-    /\b(?:(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})|(\d{1,2})(?:st|nd|rd|th)?\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\.?\s*(\d{4}))\s*(?:\||,)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?\b/i.exec(
-      sourceText,
-    );
-  if (!match) return null;
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MONTH_NAME = '(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)';
+const CLOCK = String.raw`\s*(?:\||,|at)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?\b`;
 
-  const monthText = match[1] ?? match[5];
-  const month = [
-    'jan',
-    'feb',
-    'mar',
-    'apr',
-    'may',
-    'jun',
-    'jul',
-    'aug',
-    'sep',
-    'oct',
-    'nov',
-    'dec',
-  ].indexOf(monthText?.toLowerCase() ?? '');
-  const day = Number(match[2] ?? match[4]);
-  const year = Number(match[3] ?? match[6]);
-  let hour = Number(match[7]);
-  const minute = Number(match[8]);
-  const second = Number(match[9] ?? 0);
-  const meridiem = match[10]?.toUpperCase();
-  if (month < 0) return null;
+type DateParts = { year: number; month: number; day: number };
+
+// Each pattern captures the date, then the shared clock groups. Numeric dates are day first,
+// as Nigerian banks write them. A time with its own zone (Z, +01:00, UTC) is left to the model.
+const RECEIPT_DATES: { pattern: RegExp; date: (m: RegExpExecArray) => DateParts }[] = [
+  {
+    // Dec 23, 2026 | Dec 23rd 2026
+    pattern: new RegExp(
+      String.raw`\b${MONTH_NAME}\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})${CLOCK}`,
+      'i',
+    ),
+    date: (m) => ({
+      month: MONTHS.indexOf(m[1]!.toLowerCase()),
+      day: Number(m[2]),
+      year: Number(m[3]),
+    }),
+  },
+  {
+    // 23 Dec. 2026 | 23-Dec-2026
+    pattern: new RegExp(
+      String.raw`\b(\d{1,2})(?:st|nd|rd|th)?[\s-]+${MONTH_NAME}\.?[\s-]*(\d{4})${CLOCK}`,
+      'i',
+    ),
+    date: (m) => ({
+      day: Number(m[1]),
+      month: MONTHS.indexOf(m[2]!.toLowerCase()),
+      year: Number(m[3]),
+    }),
+  },
+  {
+    // 23/12/2026 | 23-12-2026
+    pattern: new RegExp(String.raw`\b(\d{1,2})([/-])(\d{1,2})\2(\d{4})${CLOCK}`, 'i'),
+    date: (m) => ({ day: Number(m[1]), month: Number(m[3]) - 1, year: Number(m[4]) }),
+  },
+  {
+    // 2026-12-23 09:40:12, with a space and no zone
+    pattern: new RegExp(
+      String.raw`\b(\d{4})-(\d{2})-(\d{2})\s+${CLOCK.slice(3)}(?!\s*(?:Z|[+-]\d|UTC|GMT))`,
+      'i',
+    ),
+    date: (m) => ({ year: Number(m[1]), month: Number(m[2]) - 1, day: Number(m[3]) }),
+  },
+];
+
+function receiptTimeFromSource(sourceText: string, now: Date): Field<string> | null {
+  const found = RECEIPT_DATES.flatMap(({ pattern, date }) => {
+    const match = pattern.exec(sourceText);
+    return match ? [{ match, date: date(match) }] : [];
+  }).sort((a, b) => a.match.index - b.match.index)[0];
+  if (!found) return null;
+
+  const { match, date } = found;
+  const [hourText, minuteText, secondText, meridiemText] = match.slice(-4);
+  let hour = Number(hourText);
+  const minute = Number(minuteText);
+  const second = Number(secondText ?? 0);
+  const meridiem = meridiemText?.toUpperCase();
   if (meridiem) {
     if (hour < 1 || hour > 12) return null;
     if (meridiem === 'AM' && hour === 12) hour = 0;
@@ -292,9 +324,21 @@ function receiptTimeFromSource(sourceText: string, now: Date): Field<string> | n
   } else if (hour < 0 || hour > 23) {
     return null;
   }
+  if (minute > 59 || second > 59) return null;
 
-  // Nigerian bank receipts show local Lagos time without a timezone suffix.
-  const timestamp = Date.UTC(year, month, day, hour - 1, minute, second);
+  // A date like 31/11 would roll over into December, so check the day exists.
+  const calendarDay = new Date(Date.UTC(date.year, date.month, date.day));
+  if (
+    date.month < 0 ||
+    calendarDay.getUTCFullYear() !== date.year ||
+    calendarDay.getUTCMonth() !== date.month ||
+    calendarDay.getUTCDate() !== date.day
+  ) {
+    return null;
+  }
+
+  // Nigerian bank receipts show local Lagos time (UTC+1) without a timezone suffix.
+  const timestamp = Date.UTC(date.year, date.month, date.day, hour - 1, minute, second);
   if (Number.isNaN(timestamp) || timestamp > now.getTime()) return null;
   return {
     value: new Date(timestamp).toISOString(),
