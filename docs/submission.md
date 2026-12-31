@@ -19,11 +19,11 @@ Ready-to-review text blocks for **Issue #16** (`@Al-hussein31`). **Do not post a
 
 ## Short Project Description (130–160 words)
 
-When a Nigerian bank transfer is debited but never arrives, chasing it is exhausting — especially for POS operators juggling multiple stuck payments a day. You have to dig up the reference, complain to the right bank, demand a tracking number, follow legal deadlines, and escalate to the Central Bank (CBN) when the bank stalls.
+When a Nigerian bank transfer is debited but never arrives, chasing it is exhausting, especially for POS operators juggling multiple stuck payments a day. You have to dig up the reference, complain to the right bank, demand a tracking number, follow legal deadlines, and escalate to the Central Bank (CBN) when the bank stalls.
 
-**Chaser** is a personal agent that runs on one **Fly.io Sprite**. You upload a debit alert screenshot, and **Gemini** reads the key fields along with the exact source quote for each value. You verify the details, approve the complaint letter, and send it from your own email — copying Chaser's **AgentMail** inbox. Then the Sprite goes to sleep.
+**Chaser** is a personal agent that runs on one **Fly.io Sprite**. You upload a debit alert screenshot, and **Gemini** reads the key fields along with the exact source quote for each value. You verify the details, approve the complaint letter, and send it from your own email, copying Chaser's **AgentMail** inbox. Then the Sprite goes to sleep.
 
-Whenever a bank reply arrives (via verified webhook) or the daily 07:00 Lagos check runs, the Sprite wakes up, checks deterministic **CBN Consumer Protection Regulations (2019)** working-day deadlines (never computed by AI), and prepares the next step — up to a print-ready **CBN escalation file**. Only the user can close a case.
+Whenever a bank reply arrives (via verified webhook) or the daily 07:00 Lagos check runs, the Sprite wakes up, checks deterministic **CBN Consumer Protection Regulations (2019)** working-day deadlines (never computed by AI), and prepares the next step, up to a print-ready **CBN escalation file**. Only the user can close a case.
 
 ---
 
@@ -52,11 +52,11 @@ Whenever a bank reply arrives (via verified webhook) or the daily 07:00 Lagos ch
 
 1. **Post 1:** Built **Chaser** for @flydotio Hack-mas 2026: a personal agent for Nigerian POS operators chasing failed bank transfers. Upload a debit alert → Chaser reads it with exact quotes, tracks CBN legal deadlines, and prepares the Central Bank file. Demo (simulated data): `<DEMO_VIDEO_URL>`
 2. **Post 2:** Why Fly.io Sprites? Most of a dispute's life is waiting. Chaser sleeps on one Sprite, wakes in ~15s when a bank reply hits the AgentMail webhook (or on the daily 7 AM Lagos check), and keeps zero provider keys on disk via the connector gateway.
-3. **Post 3:** Safety first: the AI only extracts fields — it never calculates deadlines, sends emails, picks bank addresses, or closes cases. Full code + live simulated demo: `https://github.com/Lodenix/transfer-chaser` · `<LIVE_DEMO_URL>`
+3. **Post 3:** Safety first: the AI only extracts fields. It never calculates deadlines, sends emails, picks bank addresses, or closes cases. Full code + live simulated demo: `https://github.com/Lodenix/transfer-chaser` · `<LIVE_DEMO_URL>`
 
 ### Bluesky / LinkedIn
 
-> For **@flydotio Hack-mas 2026**, our team at Lodenix built **Chaser** — a personal agent for Nigerian POS operators dealing with debited-but-not-received bank transfers.
+> For **@flydotio Hack-mas 2026**, our team at Lodenix built **Chaser**, a personal agent for Nigerian POS operators dealing with debited-but-not-received bank transfers.
 >
 > **How it works:**
 > - Upload a debit alert; Gemini extracts the fields with exact source quotes.
