@@ -68,6 +68,11 @@ export function Login({ onLoggedIn }: { onLoggedIn: (user: User) => void }) {
         <p className="mt-6 text-center text-xs text-muted">
           Chaser never asks for your PIN, bank password, one-time code or BVN.
         </p>
+        <p className="mt-3 text-center text-sm">
+          <a href="#/demo" className="text-accent hover:underline">
+            See the public demo (made-up cases, no login)
+          </a>
+        </p>
       </div>
     </main>
   );

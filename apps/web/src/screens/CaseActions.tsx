@@ -106,7 +106,13 @@ export function CaseActions({ c, now, onDone }: { c: Case; now: Date; onDone: ()
       {c.status === 'cbn_ready' && (
         <Notice tone="muted">
           The bank ran out of time. Your CBN file lists every date and letter, ready for you to send
-          to the CBN.
+          to the CBN.{' '}
+          <a
+            href={`#/cases/${encodeURIComponent(c.id)}/cbn-file`}
+            className="text-accent underline"
+          >
+            View the CBN file
+          </a>
         </Notice>
       )}
 
