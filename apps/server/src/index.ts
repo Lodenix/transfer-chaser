@@ -3,10 +3,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Router } from 'express';
 import { createApp } from './app.js';
+import { summariseReply } from './ai/letter-drafts/index.js';
 import { createConnectorClient } from './connectors.js';
 import { openDatabase } from './db/database.js';
 import { getMessage } from './inbox/agentmail.js';
 import { createSqliteInboxStore } from './inbox/sqlite-store.js';
+import { createReplySummariser } from './inbox/summarise.js';
 import { createAgentMailWebhookRouter } from './inbox/webhook.js';
 
 const port = Number(process.env.PORT || 3000);
@@ -23,6 +25,7 @@ if (secret && inboxId) {
     inboxId,
     store: createSqliteInboxStore(db),
     fetchMessage: (inbox, messageId) => getMessage(agentmail, inbox, messageId),
+    onReply: createReplySummariser({ db, summarise: (email) => summariseReply(email) }),
   });
 } else {
   console.log('AgentMail webhook is off: set AGENTMAIL_WEBHOOK_SECRET and AGENTMAIL_INBOX_ID.');
