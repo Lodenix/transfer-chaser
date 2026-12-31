@@ -5,6 +5,7 @@ import { createApp } from './app.js';
 import { seedUsers } from './auth/seed-users.js';
 import { sampleCaseDetails } from './cases/sample-case-details.js';
 import { sampleCases } from './cases/sample-cases.js';
+import { seedCases } from './cases/seed-cases.js';
 import { openDatabase } from './db/database.js';
 
 const password = 'a-long-test-password';
@@ -17,6 +18,7 @@ describe('server', () => {
   beforeAll(async () => {
     const db = openDatabase(':memory:');
     await seedUsers(db, password, now);
+    seedCases(db);
 
     await new Promise<void>((resolve, reject) => {
       server = createApp(db, () => now).listen(0, '127.0.0.1', (error) =>
@@ -37,8 +39,8 @@ describe('server', () => {
       body,
     });
 
-  async function logIn(): Promise<string> {
-    const response = await sendLogin(JSON.stringify({ email: 'musa@example.com', password }));
+  async function logIn(email = 'musa@example.com'): Promise<string> {
+    const response = await sendLogin(JSON.stringify({ email, password }));
     return response.headers.getSetCookie()[0]?.split(';')[0] ?? '';
   }
 
@@ -77,6 +79,13 @@ describe('server', () => {
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(sampleCaseDetails[0]);
+  });
+
+  it("answers 404 for another user's case", async () => {
+    const headers = { cookie: await logIn('ada@example.com') };
+    const response = await fetch(`${baseUrl}/api/cases/case-1`, { headers });
+
+    expect(response.status).toBe(404);
   });
 
   it('answers 404 for a case that does not exist', async () => {

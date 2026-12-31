@@ -1,6 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import express, { type Express } from 'express';
 import { createSessionRouter, requireUser } from './auth/routes.js';
+import { createDemoCasesRouter } from './cases/demo-routes.js';
 import { createCasesRouter } from './cases/routes.js';
 import { handleError } from './errors.js';
 
@@ -16,9 +17,8 @@ export function createApp(db: DatabaseSync, now: () => Date = () => new Date()):
   app.use('/api/session', createSessionRouter(db, now));
 
   // Public, with made-up data only.
-  app.use('/api/demo/cases', createCasesRouter());
-  app.use('/api/cases', requireUser(db, now), createCasesRouter());
-
+  app.use('/api/demo/cases', createDemoCasesRouter());
+  app.use('/api/cases', requireUser(db, now), createCasesRouter(db));
   app.use(handleError);
 
   return app;

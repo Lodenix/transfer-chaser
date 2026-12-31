@@ -1,25 +1,22 @@
-import { Router } from 'express';
-import type { ApiError } from '../contracts/api.js';
-import { sampleCaseDetails } from './sample-case-details.js';
-import { sampleCases } from './sample-cases.js';
+import type { DatabaseSync } from 'node:sqlite';
+import { Router, type Response } from 'express';
+import type { User } from '../contracts/user.js';
+import { sendError } from '../errors.js';
+import { findCaseDetail, listCases } from './store.js';
 
-export function createCasesRouter(): Router {
+// requireUser runs before these routes and saves the logged-in user here.
+const currentUser = (res: Response) => res.locals.user as User;
+
+export function createCasesRouter(db: DatabaseSync): Router {
   const router = Router();
 
   router.get('/', (_req, res) => {
-    res.json({ items: sampleCases });
+    res.json({ items: listCases(db, currentUser(res).id) });
   });
 
   router.get('/:id', (req, res) => {
-    const detail = sampleCaseDetails.find((item) => item.case.id === req.params.id);
-
-    if (!detail) {
-      const body: ApiError = {
-        error: { code: 'not_found', message: 'We could not find that case.' },
-      };
-      res.status(404).json(body);
-      return;
-    }
+    const detail = findCaseDetail(db, currentUser(res).id, req.params.id);
+    if (!detail) return sendError(res, 'not_found', 'We could not find that case.');
 
     res.json(detail);
   });
